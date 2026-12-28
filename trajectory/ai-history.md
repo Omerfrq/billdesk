@@ -2405,3 +2405,33 @@ Good catch. I'll add dropping there before I record, so the video shows the fina
 Dropping works on both screens: a folder, folders inside folders, or loose files. I'll re-run the full flows and push, then record.
 
 - _Bash_
+
+**Claude Code**
+
+The app is updated, and the second results run gave exactly the same files as the ones on GitHub. Now for the recording.
+
+- _Bash_
+
+**Claude Code**
+
+The full take is recorded, with the AI reading three bills live. Next I'll put it together with captions and look through it.
+
+- _Bash_
+- _Read_: <work>/vid/sh/1.png
+- _Read_: <work>/vid/sh/2.png
+
+**Claude Code**
+
+The cut runs 2:10 and covers the whole flow. Before publishing, I'm checking it at full size, mainly that no personal details can be read on the bill photo.
+
+- _Bash_
+- _Read_: <work>/vid/chk/all.png
+- _Read_: <work>/vid/chk/bill.png
+
+**Claude Code**
+
+The bill's personal details are all greyed out, and the picture is sharp. Adding it to the repo now.
+
+- _Bash_
+- _Bash_
+- _SendUserFile_

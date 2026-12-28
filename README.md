@@ -4,6 +4,8 @@ Billdesk reads a photo of a Pakistani electricity bill, checks the sums and draf
 
 **Try it: [billdesk-pink.vercel.app](https://billdesk-pink.vercel.app/)**. The sample bills open without a key.
 
+**[Watch the demo](demo/demo.mp4)** (2 minutes, no sound)
+
 ![Open a bill and the reply is already written](docs/reply.webp)
 
 ![Billdesk asks a person to confirm a figure that is hard to read](docs/check.webp)
@@ -30,5 +32,6 @@ Open http://localhost:3000 and choose **Try sample bills**. Those open without a
 | --- | --- |
 | `source/` | The app, its tests and `.env.example` |
 | `output/` | `level1.csv` and `level2.csv`, written here by `npm run results` |
+| `demo/` | `demo.mp4`, the app reading three of the test bills. Waiting time is sped up, and marked where it is |
 | `trajectory/` | The AI history and prompts |
 | `docs/` | The pictures above, made with invented bills |
