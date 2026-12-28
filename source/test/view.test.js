@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PRACTICE } from './practice-bills.js';
 import { toRecord } from '../core/record.js';
 import { chargesView, checksView, dueState, meterFacts, paySteps, paymentsView, tryValue, usageView } from '../web/view.js';
-import { linesBox } from '../core/places.js';
+import { linesBox, placesOn, spotFor } from '../core/places.js';
 
 const bills = Object.fromEntries(Object.entries(PRACTICE).map(([id, raw]) => [id, toRecord(raw)])), ke = bills.KESC_0008;
 
@@ -54,4 +54,19 @@ test('the printed charges are cut from the photo only when charges and taxes wer
   const [l, t, r, b] = linesBox({ charges: [[0.3, 0.6, 0.38, 0.62]], taxes: [[0.31, 0.63, 0.37, 0.65]] });
   assert.ok(l === 0 && t < 0.6 && r === 0.38 && b > 0.65);
   assert.deepEqual(linesBox({ charges: [[0.5, 0.3, 0.95, 0.4]], taxes: [[0.5, 0.4, 0.95, 0.5]] }), [0.5, 0.3, 0.95, 0.5]);
+});
+
+test('an amount with one misread digit is found only in line with the amounts around it', () => {
+  const bill = { ...bills.IESCO_0004 }, word = (text, l, t) => ({ text, box: [l, t, 0.35, t + 0.01] });
+  const page = [word('6102', 0.32, 0.36), word('3332', 0.32, 0.38), word('458', 0.33, 0.41)];
+  assert.equal(placesOn(bill, page).tax.length, 1);
+  assert.equal(placesOn(bill, [...page.slice(0, 2), { text: '458', box: [0.6, 0.41, 0.63, 0.42] }]).tax.length, 0);
+  assert.equal(placesOn(bill, [...page, word('493', 0.33, 0.43)]).tax.length, 0);
+});
+
+test('a part that was not found on the photo falls back to the charges table', () => {
+  const places = placesOn(bills.LESCO_0006, [{ text: 'Grand', box: [0.07, 0.67, 0.1, 0.68] }, { text: 'Total', box: [0.11, 0.67, 0.14, 0.68] }]);
+  assert.deepEqual(spotFor(places, 'tax'), places.area);
+  assert.equal(spotFor(placesOn(bills.LESCO_0006, []), 'tax'), null);
+  assert.equal(spotFor(undefined, 'tax'), null);
 });

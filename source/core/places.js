@@ -21,33 +21,66 @@ function find(page, value, label) {
   return [Math.min(...all.map((b) => b[0])) - 0.006, Math.min(...all.map((b) => b[1])) - 0.004, Math.max(...all.map((b) => b[2])) + 0.006, Math.max(...all.map((b) => b[3])) + 0.004];
 }
 
+const digits = (text) => String(text).replace(/\D/g, '');
+
+/**
+ * An amount read with one wrong digit, such as 458 for 498. Only accepted in the same column as amounts that were
+ * found exactly, close to them, and when nothing else there could be it.
+ */
+function findNear(page, value, column) {
+  const want = digits(value ? Math.abs(value) : '');
+  if (want.length < 3) return null;
+  const hits = page.filter(({ text, box }) => {
+    const got = digits(text);
+    return /^[\d.,]+$/.test(text) && got.length === want.length && [...got].filter((d, i) => d !== want[i]).length === 1
+      && column.some((c) => Math.abs(c[2] - 0.006 - box[2]) < 0.015 && Math.abs(middle(c) - middle(box)) < 0.12);
+  });
+  return hits.length === 1 ? hits[0].box.map((v, i) => v + [-0.006, -0.004, 0.006, 0.004][i]) : null;
+}
+
 /** Boxes for each part of the bill, keyed the same way the screen names them. */
 export function placesOn(bill, page) {
   const many = (rows) => rows.map(([value, label]) => find(page, value, label)).filter(Boolean);
   const type = (...types) => many(bill.charges.filter((c) => types.includes(c.type)).map((c) => [c.amount, c.label]));
-  const taxes = many(bill.taxes.map((t) => [t.amount, t.label])), totalTax = many([[bill.totalTaxes, 'taxes duties total']]), totalCharges = many([[bill.totalCharges, 'net electricity charges total']]);
+  const column = many(bill.charges.map((c) => [c.amount, c.label])), total = (value, label) => find(page, value, label) ?? findNear(page, value, column), some = (box) => (box ? [box] : []);
+  const taxes = many(bill.taxes.map((t) => [t.amount, t.label])), totalTax = some(total(bill.totalTaxes, 'taxes duties total')), totalCharges = some(total(bill.totalCharges, 'net electricity charges total')), currentBill = some(total(bill.currentBill, 'current bill charges for month'));
   const fuel = many([[bill.fuel?.amount, 'total fpa fca fuel price adjustment']]), meter = many(bill.readings.flatMap((r) => [[r.previous, 'energy'], [r.current, 'energy']]));
   const one = (value, label) => find(page, value, label);
-  const fields = { totalTaxes: one(bill.totalTaxes, 'taxes duties total'), totalCharges: one(bill.totalCharges, 'net electricity charges total'), currentBill: one(bill.currentBill, 'current bill charges for month'), arrears: one(bill.arrears, 'arrears arrear previous dues'), payable: one(bill.payable, 'payable within due date amount'), units: one(bill.unitsPrinted, 'energy units consumed') };
+  const fields = { totalTaxes: totalTax[0] ?? null, totalCharges: totalCharges[0] ?? null, currentBill: currentBill[0] ?? null, arrears: one(bill.arrears, 'arrears arrear previous dues'), payable: one(bill.payable, 'payable within due date amount'), units: one(bill.unitsPrinted, 'energy units consumed') };
   // These three are printed close together. When one can't be found, show the area around the others.
   const trio = ['totalCharges', 'totalTaxes', 'currentBill'], seen = trio.map((k) => fields[k]).filter(Boolean);
   if (seen.length && seen.length < 3) {
     const [l, t, r, b] = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...seen.map((box) => box[i])));
     if (b - t < 0.2) for (const k of trio) fields[k] ??= [l, Math.max(0, t - 0.03), r, Math.min(1, b + 0.03)];
   }
+  const due = many([[bill.arrears, 'arrears arrear previous dues']]);
   return {
+    area: tableArea(page, [...column, ...taxes, ...totalTax, ...totalCharges, ...currentBill, ...due]),
     // Single totals, for "Please confirm this reading".
     fields,
     elec: type('energy', 'subsidy'), fixed: type('fixed', 'meter_rent'), fuel: fuel.length ? fuel : type('fpa'), other: type('quarterly_adjustment', 'surcharge', 'other'),
-    tax: taxes.length ? taxes : totalTax, due: many([[bill.arrears, 'arrears arrear previous dues']]),
+    tax: taxes.length ? taxes : totalTax, due,
     units: [...meter, ...many([[bill.unitsPrinted, 'energy units consumed']])], charges: [...type('energy', 'subsidy', 'fixed', 'meter_rent', 'fpa', 'quarterly_adjustment', 'surcharge', 'other'), ...totalCharges], taxes: [...taxes, ...totalTax],
-    bill: [...totalCharges, ...totalTax, ...many([[bill.currentBill, 'current bill charges for month']])], payable: many([[bill.payable, 'payable within due date amount']]),
+    bill: [...totalCharges, ...totalTax, ...currentBill], payable: many([[bill.payable, 'payable within due date amount']]),
     late: many(bill.late.flatMap((s) => [[s.payable, 'payable after due date'], [s.surcharge, 'surcharge late']]))
   };
 }
 
 /** One box around several. */
 export const around = (boxes) => (boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null);
+
+/** Roughly where the charges are printed, for amounts that could not be found one by one. */
+function tableArea(page, found) {
+  if (found.length) { const [l, t, r, b] = around(found); return [l, Math.max(0, t - 0.03), r, Math.min(1, b + 0.03)]; }
+  // Nothing was readable, but the line that ends the table was.
+  const last = page.find((w) => /^grand$/i.test(w.text) && page.some((o) => /^total$/i.test(o.text) && o.box[0] > w.box[0] && o.box[0] - w.box[2] < 0.05 && Math.abs(middle(o.box) - middle(w.box)) < 0.015));
+  if (!last) return null;
+  const left = Math.max(0, last.box[0] - 0.02);
+  return [left, Math.max(0, last.box[1] - 0.15), Math.min(1, left + 0.68), last.box[3] + 0.01];
+}
+
+/** Where to look on the photo for one part of the bill, or null. */
+export const spotFor = (places, key) => (places ? around(places[key === 'left' ? 'payable' : key] ?? []) ?? places.area ?? null : null);
 
 /** The part of the bill that lists the charges and taxes, or null unless both were found. */
 export function linesBox(places) {

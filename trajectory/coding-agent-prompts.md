@@ -223,3 +223,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 54.
 
 > should we do a similar source ui>
+
+55.
+
+> in this view when i click on the line segment it should jump to the right place in the bill and zoom

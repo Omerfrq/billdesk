@@ -2007,3 +2007,76 @@ Two fixes before this goes out. Islamabad's subsidy line has disappeared, becaus
 Both fixed: the subsidy line is back and "Current Bill" shows in full. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+The push went through, but the live site hadn't updated after about 50 seconds. Checking why.
+
+- _Bash_
+
+**Claude Code**
+
+Vercel is still building it. I'll wait for it to finish.
+
+- _Bash_
+
+**Claude Code**
+
+Yes, and it's live now at https://billdesk-pink.vercel.app/ (refresh to see it). The Charges tab now ends with **"As printed on the bill"**: the charges section cut from the photo, enlarged and sharpened. Click it to open the full bill at that spot.
+
+It replaces the "Show every line on the bill" button, except where the app can't find both the charges and taxes in the photo:
+
+| Sample bill | What shows now |
+|---|---|
+| K-Electric, LESCO July | The photo strip |
+| IESCO September | A "Show all 3 lines" button, because the bill has a subsidy the summary doesn't show |
+| LESCO August | Nothing extra, because the summary already has every line. "View bill" still opens the photo |
+
+One correction: the bill with the 3,332 subsidy is **IESCO** September, not LESCO as I said earlier.
+
+On tilted photos like LESCO July, the amounts sit slightly out of line with their names. That's how the photo was taken, and I didn't straighten it.
+
+All 29 tests pass, and I checked it in light and dark mode and at phone size.
+
+Your repo is also connected to **two Vercel projects**, `billdesk` and `billdesk-b8hg`, so every push builds twice. If you didn't mean to have the second one, you can delete it in Vercel, but first check which project your `billdesk-pink` link belongs to.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> in this view when i click on the line segment it should jump to the right place in the bill and zoom
+
+- _Bash_
+
+**Claude Code**
+
+The jump itself is easy. The catch is that text search never found some amounts, including this bill's 498 tax, so there'd be nowhere to jump to. Checking what it saw.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/repo/source/samples/LESCO_0006.jpg
+
+**Claude Code**
+
+The search is misreading or skipping faint rows (it read 498 as "458"). I'll try a second, closer look at the page with stronger contrast.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+That finds the tax on this bill, and LESCO August now has the charges table to jump to. Testing every segment on every sample bill.
+
+- _Bash_
+- _Read_: <work>/a1/SEG.png
+- _Read_: <work>/a1/CL.png
+- _Bash_
+- _Read_: <work>/a1/CL.png
+
+**Claude Code**
+
+The Islamabad bill now gets its own photo strip too, subsidy included. Pushing.
+
+- _Bash_
