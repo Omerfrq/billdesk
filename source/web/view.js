@@ -101,10 +101,21 @@ export function paymentsView(bill) {
   return { cells, head: none ? `No payment shown for ${none} of the last ${n} months` : part ? `${plural(part, 'bill')} of the last ${n} ${part === 1 ? 'was' : 'were'} paid in part` : `Every one of the last ${n} bills ${count('credit') ? 'was paid or in credit' : 'shows a payment'}`, note: none || part ? 'An unpaid amount is normally added to the next bill.' : '' };
 }
 
+/** The numbers behind one check, as [name, amount] rows. Empty when the check isn't one simple sum. */
+function sumRows(bill, { key, difference }) {
+  if (difference === null) return [];
+  if (key === 'charges' || key === 'taxes') return bill[key].map((r) => [r.label, r.amount]);
+  if (key === 'bill') return [['Charges', bill.totalCharges], ['Taxes', bill.totalTaxes]];
+  const read = bill.readings;
+  if (read.length > 1 && read.some((r) => r.direction !== 'used')) return [];
+  if (read.length === 1 && (read[0].multiplier ?? 1) === 1) return [['Reading now', read[0].current], ['Reading before', -read[0].previous]];
+  return read.map((r, i) => [`${r.label || `Reading ${i + 1}`}: ${num(r.current)} − ${num(r.previous)}${(r.multiplier ?? 1) === 1 ? '' : `, × ${num(r.multiplier)}`}`, round2((r.current - r.previous) * (r.multiplier ?? 1))]);
+}
+
 export function checksView(bill) {
   const checks = runChecks(bill), count = (r) => checks.filter((c) => c.result === r).length, bad = count(NO_MATCH), good = count(MATCH), cant = 4 - bad - good;
   const head = bad ? (bad === 1 ? 'One figure needs a look' : `${bad} figures need a look`) : cant ? `${good} ${good === 1 ? 'check matches' : 'checks match'}, ${cant} can’t be checked` : 'All four checks match';
-  return { head, checks: checks.map((c) => ({ ...c, dot: c.result === MATCH ? 'good' : c.result === NO_MATCH ? 'look' : 'none' })) };
+  return { head, checks: checks.map((c) => { const shown = { units: bill.units, charges: bill.totalCharges, taxes: bill.totalTaxes, bill: bill.currentBill }[c.key], rows = sumRows(bill, c); return { ...c, shown, rows, ours: rows.length ? round2(shown + c.difference) : null, dot: c.result === MATCH ? 'good' : c.result === NO_MATCH ? 'look' : 'none' }; }) };
 }
 
 export function meterFacts(bill) {

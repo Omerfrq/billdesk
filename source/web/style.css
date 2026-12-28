@@ -98,6 +98,15 @@ body{margin:0;background:var(--bg)}a{color:var(--blue)}a:hover{color:var(--blue2
 [data-theme=dark] img[src$="openai.svg"]{filter:invert(1)}[data-theme=dark] .bs img,[data-theme=dark] .cf img{filter:brightness(.92)}
 .v .th{margin:0 -4px 0 0}
 
+/* Checks: charges + taxes = current bill. Each number opens its own sum. */
+.ck{container-type:inline-size;margin-top:20px}.es{display:flex;align-items:center;gap:10px}.es i{font-style:normal;font-size:20px;color:var(--grey)}
+.v .eq{flex:1 1 0;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;transition:border-color .15s}.v .eq:hover{border-color:var(--edge)}.v .eq[aria-pressed=true]{border-color:var(--ink)}
+.eq b{display:block;font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.eq>span{display:flex;align-items:center;gap:6px;margin-top:4px}
+.v .un{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:10px 0 28px;padding:0 16px}.un b{font-size:15px;letter-spacing:0}.un>span{margin:0}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 32px;align-items:start}.wk figure{margin:0}.wk figcaption{margin-top:6px;font-size:13px}.wk [role=img]{outline:1px solid var(--line)}[data-theme=dark] .wk img{filter:brightness(.92)}
+.ad{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}.ad span:last-child{white-space:nowrap}.tt1{margin-top:5px;padding-top:9px;border-top:1px solid var(--edge);font-weight:500}
+@container (max-width:520px){.es{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.es .eq:first-child{grid-column:2}.es i{text-align:center}.v .es .eq{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px}.es b{font-size:17px}.es .eq>span{margin:0}.v .un{width:calc(100% - 26px);margin-left:26px}.wk{grid-template-columns:minmax(0,1fr)}}
+
 /* Shared bits */
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .v .bl{border:0;padding:0;margin:0;min-width:0}.v a.p,.v a.b{text-decoration:none}

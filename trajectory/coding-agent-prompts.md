@@ -195,3 +195,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 47.
 
 > can we also show this ina better way do 2-3 variants so i can select also maybe a source
+
+48.
+
+> go with the one equation layout and push it

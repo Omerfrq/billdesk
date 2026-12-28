@@ -25,3 +25,10 @@ test('confirming a reading says whether the bill’s own sums agree', () => {
   assert.equal(tryValue(ke, 'totalTaxes', 669.62).ok, false);
   assert.equal(tryValue(ke, 'arrears', 500).ok, false);
 });
+
+test('each check lists the numbers it adds, and they reach the total it compares', () => {
+  for (const [id, bill] of Object.entries(bills)) for (const c of checksView(bill).checks) {
+    if (c.rows.length) assert.ok(Math.abs(c.rows.reduce((t, [, v]) => t + v, 0) - c.ours) < 0.011, `${id} ${c.key}`);
+    else assert.ok(c.working, `${id} ${c.key}`);
+  }
+});

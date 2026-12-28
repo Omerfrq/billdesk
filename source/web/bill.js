@@ -65,10 +65,10 @@ function Payments({ bill }) {
 }
 
 /** A strip cut from the photo, so a reading can be compared without opening the bill. */
-function Cut({ item, box, label }) {
+function Cut({ item, box, label, side = 0.03, edge = 0.008, full }) {
   if (!box) return html`<p class="g" style="margin-top: 12px">Open the original bill to compare it.</p>`;
-  const [l, t, r, b] = [Math.max(0, box[0] - 0.03), Math.max(0, box[1] - 0.008), Math.min(1, box[2] + 0.03), Math.min(1, box[3] + 0.008)], w = r - l, h = b - t;
-  return html`<div role="img" aria-label=${`Cut from the bill: ${label}`} style=${`position: relative; overflow: hidden; width: 100%; max-width: ${Math.min(100, w * 160)}%; aspect-ratio: ${(w * item.width) / (h * item.height)}; margin-top: 14px; border-radius: 10px`}><img src=${item.src} alt="" style=${`position: absolute; max-width: none; width: ${100 / w}%; left: ${(-l / w) * 100}%; top: ${(-t / h) * 100}%; height: auto`} /></div>`;
+  const [l, t, r, b] = [Math.max(0, box[0] - side), Math.max(0, box[1] - edge), Math.min(1, box[2] + side), Math.min(1, box[3] + edge)], w = r - l, h = b - t;
+  return html`<div role="img" aria-label=${`Cut from the bill: ${label}`} style=${`position: relative; overflow: hidden; width: 100%; max-width: ${full ? 100 : Math.min(100, w * 160)}%; aspect-ratio: ${(w * item.width) / (h * item.height)}; margin-top: 14px; border-radius: 10px`}><img src=${item.src} alt="" style=${`position: absolute; max-width: none; width: ${100 / w}%; left: ${(-l / w) * 100}%; top: ${(-t / h) * 100}%; height: auto`} /></div>`;
 }
 
 function Confirm({ item, ask, onChange }) {
@@ -79,13 +79,26 @@ function Confirm({ item, ask, onChange }) {
     <p id="fxs" role="status" style=${`margin-top: 8px; color: ${!valid || test.ok === false ? 'var(--warn)' : test.ok ? 'var(--good2)' : 'var(--grey)'}`}>${valid ? test.text : 'Type the amount as a number.'}</p></form>`;
 }
 
+/** The lines of one check added up, next to where they are printed on the bill. */
+function Working({ item, check }) {
+  const { key, name, rows, ours, shown, dot, working } = check, boxes = item.places?.[key] ?? [], box = boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null;
+  const amount = (v, i) => (i ? `${v < 0 ? '−' : '+'} ${num(Math.abs(v))}` : num(v).replace('-', '−'));
+  return html`<div class="fade"><h3 style="margin: 0; font-size: 15px; font-weight: 500">${{ units: 'How the units add up', charges: 'How the charges add up', taxes: 'How the taxes add up', bill: 'How the bill adds up' }[key]}</h3><div class="wk"><div style="padding-top: 8px">
+    ${rows.length ? html`${rows.map(([label, v], i) => html`<div class="ad"><span class="g">${label}</span><span>${amount(v, i)}</span></div>`)}<div class="ad tt1"><span>Our total</span><span>${num(ours).replace('-', '−')}</span></div><div class="ad" style="font-weight: 500"><span>Printed on the bill</span><span style="display: flex; align-items: center; gap: 7px"><${Dot} kind=${dot} size="16" />${num(shown).replace('-', '−')}</span></div>` : html`<p class="g">${working}.</p>`}</div>
+    ${box && html`<figure><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${0.002} full /><figcaption class="g">From the bill photo</figcaption></figure>`}</div></div>`;
+}
+
 function Checks({ item, onChange, setHover }) {
-  const { bill, confirmed = {} } = item, v = checksView(bill), [ask] = toConfirm(item), done = bill.unsure.filter((u) => u.key in confirmed);
+  const { bill, confirmed = {} } = item, v = checksView(bill), [ask] = toConfirm(item), done = bill.unsure.filter((u) => u.key in confirmed), by = Object.fromEntries(v.checks.map((c) => [c.key, c]));
+  const [on, setOn] = useState(v.checks.find((c) => c.dot === 'look')?.key ?? 'charges');
+  // While the original bill is open, mark the numbers of the chosen check on it.
+  useEffect(() => { setHover(`check:${on}`); return () => setHover(''); }, [on]);
   const redo = (key) => { const { [key]: gone, ...rest } = confirmed; onChange({ confirmed: rest }); };
+  const pick = (key, label = by[key].name) => html`<button type="button" class=${key === 'units' ? 'eq un' : 'eq'} onClick=${() => setOn(key)} aria-pressed=${on === key}><b>${by[key].shown === null ? 'Not shown' : num(by[key].shown).replace('-', '−')}</b><span class="g"><${Dot} kind=${by[key].dot} size="15" />${label}<span class="hid">, ${by[key].result}</span></span></button>`;
   return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now">${ask && html`<${Confirm} key=${ask.key} item=${item} ask=${ask} onChange=${onChange} />`}
     ${done.map((u) => html`<div class="g" style="display: flex; align-items: center; gap: 12px; margin: -10px 0 18px">${u.name} confirmed as ${num(confirmed[u.key])}<button type="button" class="vb" style="margin: 0" onClick=${() => redo(u.key)}>Change</button></div>`)}
     <h2>${v.head}</h2>${reviewNotes(bill).map((n) => html`<p class="g sub">${n}</p>`)}
-    <div style="margin-top: 12px">${v.checks.map((c) => html`<div key=${c.key} onMouseEnter=${() => setHover(`check:${c.key}`)} onMouseLeave=${() => setHover('')} style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--on)"><div style="flex: 1 1 260px"><div style="font-size: 15px; font-weight: 500">${c.name}</div><div class="g" style="font-variant-numeric: tabular-nums">${c.working}</div></div><span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 500; color: var(--ink2)"><${Dot} kind=${c.dot} size="16" />${c.result}</span></div>`)}</div></section>`;
+    <div class="ck"><div class="es">${pick('charges')}<i>+</i>${pick('taxes')}<i>${by.bill.dot === 'look' ? '≠' : '='}</i>${pick('bill')}</div>${pick('units', 'Units from the meter')}<${Working} key=${on} item=${item} check=${by[on]} /></div></section>`;
 }
 
 function Meter({ bill }) {
