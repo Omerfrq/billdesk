@@ -36,7 +36,7 @@ export function ConnectPanel({ ai, onChange, onClose }) {
 
   return html`<form id="key" class="kp" onSubmit=${save} onKeyDown=${(e) => e.key === 'Escape' && onClose()}>
     <h2 style="font-size: 18px">Connect your AI</h2>
-    <p class="g" style="margin-top: 4px">Billdesk uses it to read bills. Your key stays in the app until you close it and is never written to a file.</p>
+    <p class="g" style="margin-top: 4px">Billdesk uses it to read bills. Your key stays in this tab until you close it, and Billdesk never saves it anywhere else.</p>
     <fieldset class="bl"><legend class="hid">AI service</legend><div class="svc">${ai.providers.map((p) => html`<label key=${p.id}><input type="radio" name="service" checked=${p.id === service} onChange=${() => { setService(p.id); setError(''); }} /><img src=${`/ai/${p.id}.svg`} alt="" />${p.label}</label>`)}</div></fieldset>
     <div class="fl"><label for="kv">API key</label><a href=${now.keyPage} target="_blank" rel="noreferrer">Get a key</a></div>
     <input id="kv" type="password" autocomplete="off" spellcheck="false" class="in" value=${key} onInput=${type} placeholder=${now.saved ? 'Key added' : `Paste your ${now.label} key`} aria-describedby="ke" />
@@ -46,6 +46,6 @@ export function ConnectPanel({ ai, onChange, onClose }) {
     </select>
     <p id="ke" role="alert" class="err" style=${error ? 'margin-top: 10px' : ''}>${error}</p>
     <div style="display: flex; gap: 8px; margin-top: 18px"><button type="submit" class="p" disabled=${busy || same}>${busy ? 'Checking the key' : same ? 'Connected' : ai.connected && now.saved && !key.trim() ? 'Use this model' : 'Connect'}</button>
-    ${ai.connected && html`<button type="button" class="b" disabled=${busy} onClick=${() => run(disconnectAI, false)}>Disconnect</button>`}</div>
+    ${ai.typed && html`<button type="button" class="b" disabled=${busy} onClick=${() => run(disconnectAI, false)}>Disconnect</button>`}</div>
   </form>`;
 }

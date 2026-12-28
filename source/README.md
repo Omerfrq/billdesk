@@ -33,7 +33,7 @@ Open http://localhost:3000.
 
 Add a key in either place:
 
-- **In the app:** choose **Connect AI**, pick a service and a model, and paste the key. It is kept in memory until the app stops, and is never written to a file.
+- **In the app:** choose **Connect AI**, pick a service and a model, and paste the key. It stays in that browser tab until you close it, and goes with each request. The server doesn't keep it.
 - **In a file:** `cp .env.example .env`, then set `MODEL_PROVIDER`, `MODEL_NAME` and `API_KEY`.
 
 ## Make level1.csv and level2.csv
@@ -53,6 +53,10 @@ npm run results -- ../test/bills --templates ../test/csv
 Both files go to `../output`. Use `--out <folder>` to put them somewhere else. Rows, columns and their order come from the templates. If any bill can't be read, nothing is written, so a half-finished file can't be mistaken for a complete one.
 
 The app makes the same two files: on the start screen, choose **Make results files** and pick the folder.
+
+## Put it online
+
+`vercel.json` and `api/index.js` run the same app on Vercel. Import the repository there and set **Root Directory** to `source`. Don't add a key: each visitor uses their own, and a key set on Vercel is ignored. Photos pass through Vercel to the AI service and are not stored.
 
 ## Run the tests
 
@@ -86,6 +90,7 @@ Claude Code designed the screens and wrote the code and tests, directed by the a
 - **A person settles a doubtful digit.** The app cuts that part out of the photo and shows whether the typed number makes the sum work.
 - **The results files use the AI's own reading**, not corrections typed in the app, so anyone can make them again.
 - **Private details are left out.** The model is told not to copy names, addresses, or account and meter numbers, and there are no fields for them.
+- **Keys belong to the person who typed them.** On a shared site, nobody can use someone else's key.
 - **One set of rules.** `core/` is plain code shared by the app, the command and the tests.
 
 How some printed layouts are recorded:
@@ -106,7 +111,7 @@ How some printed layouts are recorded:
 - Billdesk can't see payments. "Overdue" only means the due date has passed.
 - Highlights depend on Tesseract, so some figures on creased or dark photos get none.
 - Bills are kept in this browser, on this computer. There are no accounts and no sharing between staff.
-- Anyone who can open the app can use its key, so it only listens on this computer unless you change `HOST`.
+- Anyone who can open the app can use a key set in `.env`, so it only listens on this computer unless you change `HOST`. A key typed into the app is only used by that person's tab.
 - The Urdu replies are fixed sentences filled with the bill's figures. Have a fluent speaker read them before sending any to customers.
 - Photos must be JPG or PNG, one bill each.
 
@@ -117,6 +122,7 @@ How some printed layouts are recorded:
 | `core/` | Numbers and dates, checks, answers and the CSV files |
 | `ai/` | The three services, the prompts and the photo handling |
 | `server/` | The local server and the results command |
+| `api/` | The same server, for Vercel |
 | `web/` | The screens |
 | `samples/` | Four practice bills with private details covered |
 | `test/` | The tests |

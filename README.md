@@ -27,6 +27,6 @@ Open http://localhost:3000 and choose **Try sample bills**. Those open without a
 | Folder | What is in it |
 | --- | --- |
 | `source/` | The app, its tests and `.env.example` |
-| `output/` | `level1.csv` and `level2.csv` |
+| `output/` | `level1.csv` and `level2.csv`, added once the test bills have been read |
 | `trajectory/` | The AI history and prompts |
 | `docs/` | The pictures above, made with invented bills |

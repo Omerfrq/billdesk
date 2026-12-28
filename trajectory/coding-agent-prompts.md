@@ -169,3 +169,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 41.
 
 > also keep note that only the center area should scroll
+
+42.
+
+> I created the billdesk repo, push it its public also deploy to vercel

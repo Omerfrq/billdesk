@@ -1516,3 +1516,47 @@ The README steps work from a clean copy. Committing locally and checking whether
 - _Bash_
 - _mcp__claude-code-remote__list_repos_: bill
 - _SendUserFile_
+
+**Claude Code**
+
+The Billdesk app is built, but no real AI has read a bill yet, so `level1.csv` and `level2.csv` don't exist. I tested with a stand-in AI service that returns fixed answers, so I can't say how accurate the reading is.
+
+**Scrolling:** only the middle scrolls now; the top bar, sidebar and right panel stay put. A side panel scrolls on its own only if its content doesn't fit. On phones the whole page still scrolls.
+
+**What works with the stand-in:**
+- **Connecting an AI:** you can pick Claude, Gemini or OpenAI, with their real icons and a model menu for each. Claude lists 15 models.
+- **Using a bill:** uploading, checks, confirming a doubtful digit, highlights on the photo, and English and Urdu replies all work.
+- **Results files:** the app and the command line produce identical CSVs. If a bill can't be read, no files are written.
+- **README steps:** I followed them on a clean copy and they work. All 23 tests pass.
+
+The README, AI history and four preview images are done too. Everything is saved here but not on GitHub, and this workspace is temporary.
+
+**What I need from you:**
+1. **The repo:** I don't see `billdesk` in your GitHub yet. Create it, tell me the name, and I'll push.
+2. **A key:** which one do you have: Claude, Gemini or OpenAI? Don't paste it here; I'll open a secure form. Then I'll run the 10 test bills and check the results.
+3. **The deadline:** the guide says Wednesday 30 December in one place and Sunday in others. Please check the submit page.
+
+**Before you submit:**
+- Read `trajectory/ai-history.md`, because it publishes our conversation. I removed the pasted invitation, links and email addresses.
+- Ask a fluent Urdu speaker to check the replies.
+- The demo video is optional and isn't made yet.
+
+If you use Claude, its default model, Opus 5.6, needs 30-day data retention on your account. If Claude declines a request, another Claude model may answer instead.
+
+## Me
+
+> I created the billdesk repo, push it its public also deploy to vercel
+
+- _mcp__claude-code-remote__list_repos_: billdesk
+- _mcp__claude-code-remote__get_environment_
+- _Bash_
+- _mcp__claude-code-remote__add_repo_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/ls/connect.review.png
+- _Bash_
+- _Bash_
+- _Read_: <work>/shots/samples.png

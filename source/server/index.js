@@ -8,7 +8,7 @@ import { answerQuestion } from '../ai/ask.js';
 import { findWords } from '../ai/find-words.js';
 import { prepareImage } from '../ai/image.js';
 import { readBill } from '../ai/read-bill.js';
-import { connect, currentModel, disconnect, status, useEnv } from './settings.js';
+import { connect, modelFor, status, useEnv } from './settings.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -33,12 +33,12 @@ async function wordsOn(photo) {
   if (!words.has(image.id)) { words.set(image.id, findWords(image)); if (words.size > 40) words.delete(words.keys().next().value); }
   return words.get(image.id);
 }
+const chosen = ({ headers }) => modelFor({ key: headers['x-ai-key'], provider: headers['x-ai-provider'], model: headers['x-ai-model'] });
 const API = {
   'GET /api/status': () => status(),
   'POST /api/connect': async (req) => connect(await json(req)),
-  'POST /api/disconnect': () => disconnect(),
-  'POST /api/read': async (req) => { const model = currentModel(), photo = await body(req, MAX_PHOTO); wordsOn(photo).catch(() => {}); return readBill(model, photo); },
-  'POST /api/ask': async (req) => { const { bill, question } = await json(req); return answerQuestion(currentModel, bill, String(question ?? '').slice(0, 500)); },
+  'POST /api/read': async (req) => { const model = chosen(req), photo = await body(req, MAX_PHOTO); if (!process.env.VERCEL) wordsOn(photo).catch(() => {}); return readBill(model, photo); },
+  'POST /api/ask': async (req) => { const { bill, question } = await json(req); return answerQuestion(() => chosen(req), bill, String(question ?? '').slice(0, 500)); },
   'POST /api/words': async (req) => ({ words: await wordsOn(await body(req, MAX_PHOTO)) })
 };
 
@@ -58,9 +58,9 @@ async function page(path, res) {
 /** Only this app's own page may call the API. Otherwise any site open in the browser could use the key. */
 const sameSite = (req) => { const origin = req.headers.origin; return !origin || new URL(origin).host === req.headers.host; };
 
-export function start({ port = 3000, host = '127.0.0.1' } = {}) {
-  const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
-  const server = createServer(async (req, res) => {
+/** Answers one request. `local` means only this computer may ask. */
+export function handler(local) {
+  return async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), handler = API[`${req.method} ${path}`];
     try {
       if (local && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return send(res, 403, { message: 'Not allowed' });
@@ -72,7 +72,11 @@ export function start({ port = 3000, host = '127.0.0.1' } = {}) {
       if (!(error instanceof AppError)) console.error('Unexpected error:', error?.stack ?? error);
       if (!res.headersSent) send(res, error instanceof AppError ? 422 : 500, { code: error.code && error instanceof AppError ? error.code : 'failed', message: error instanceof AppError ? error.message : 'Something went wrong on our side. Try again.' });
     }
-  });
+  };
+}
+
+export function start({ port = 3000, host = '127.0.0.1' } = {}) {
+  const server = createServer(handler(['127.0.0.1', 'localhost', '::1'].includes(host)));
   return new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, () => resolve(server)); });
 }
 
@@ -81,9 +85,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     useEnv();
     const port = Number(process.env.PORT) || 3000, host = process.env.HOST || '127.0.0.1';
     await start({ port, host });
-    const s = status();
+    const { own } = status();
     console.log(`Billdesk is running at http://localhost:${port}`);
-    console.log(s.connected ? `AI: ${s.label} (${s.model})` : 'AI: not connected. Add a key to .env, or use "Connect AI" in the app.');
+    console.log(own ? `AI: ${own.label} (${own.model})` : 'AI: not connected. Add a key to .env, or use "Connect AI" in the app.');
   } catch (error) {
     console.error(error.code === 'EADDRINUSE' ? `Port ${process.env.PORT || 3000} is already in use. Set another PORT in .env.` : error.message);
     process.exit(1);

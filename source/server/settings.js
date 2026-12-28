@@ -1,5 +1,5 @@
-// The connected AI. A key comes from .env or from "Connect AI" in the app. A key typed into the
-// app stays in this process's memory: it is never written to disk, logged or sent back to the page.
+// Which AI to use. A key typed into the app stays in that browser tab and comes with each request,
+// so people sharing one Billdesk never use each other's key. The server doesn't keep or log it.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PROVIDERS, createModel, providerForKey, testModel } from '../ai/providers.js';
@@ -9,8 +9,7 @@ const file = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(file)) process.loadEnvFile(file);
 const env = (name) => (process.env[name] ?? '').trim();
 
-let model = null;
-const keys = {}; // One per service, so switching between them doesn't mean pasting a key again.
+let own = null; // The model set up in .env, if any.
 
 export function modelFromEnv() {
   const key = env('API_KEY');
@@ -19,18 +18,21 @@ export function modelFromEnv() {
   if (provider && !PROVIDERS.some((p) => p.id === provider)) throw new AppError('bad_key', `MODEL_PROVIDER in .env should be one of ${PROVIDERS.map((p) => p.id).join(', ')}.`);
   return createModel({ provider, key, model: env('MODEL_NAME') });
 }
-export function useEnv() { model = modelFromEnv(); if (model) keys[model.provider] = env('API_KEY'); }
-export function currentModel() { if (!model) throw NO_KEY(); return model; }
-export const status = () => ({ connected: !!model, provider: model?.provider ?? null, label: model?.label ?? null, model: model?.model ?? null, name: model?.name ?? null, providers: PROVIDERS.map((p) => ({ ...p, saved: p.id in keys })) });
+export function useEnv() { own = modelFromEnv(); }
 
-export async function connect({ key = '', provider = '', model: wanted = '' }) {
-  // The key's own shape wins over the picked service, so pasting a Gemini key with Claude picked still works.
-  const id = (key && providerForKey(key)) || provider, secret = key.trim() || keys[id];
-  if (!secret) throw new AppError('bad_key', 'Paste your key first.');
-  const next = createModel({ key: secret, provider: id, model: id === provider ? wanted : '' });
-  await testModel(next);
-  keys[next.provider] = secret;
-  model = next;
-  return status();
+/** The model for one request: the key the page sent, or else the one in .env. */
+export function modelFor({ key = '', provider = '', model = '' }) {
+  if (key) return createModel({ key, provider, model });
+  if (!own || (provider && provider !== own.provider)) throw NO_KEY();
+  return model && model !== own.model ? createModel({ key: env('API_KEY'), provider: own.provider, model }) : own;
 }
-export function disconnect() { if (model) delete keys[model.provider]; model = null; return status(); }
+const about = ({ provider, label, model, name }) => ({ provider, label, model, name });
+export const status = () => ({ own: own && about(own), providers: PROVIDERS });
+
+export async function connect({ key = '', provider = '', model = '' }) {
+  // The key's own shape wins over the picked service, so pasting a Gemini key with Claude picked still works.
+  const id = (key && providerForKey(key)) || provider;
+  const next = modelFor({ key: key.trim(), provider: id, model: id === provider ? model : '' });
+  await testModel(next);
+  return about(next);
+}
