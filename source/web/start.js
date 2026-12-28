@@ -1,5 +1,6 @@
 // The first screen: add bills, watch them being read, or turn a folder into the two results files.
 import { useState } from '/vendor/hooks.js';
+import { DropZone } from './drop.js';
 import { html, Dot, Logo, Twice, Fragment } from './ui.js';
 import { openPoints, status, title, toConfirm } from './view.js';
 import { pkr } from '../core/format.js';
@@ -11,12 +12,6 @@ const H1 = ({ children }) =>
 const Sub = ({ children }) => html`<p class="g" style="margin-top: 8px; font-size: 16px">${children}</p>`;
 
 export function Welcome({ notice, saved, onForget, onFiles, onSamples, onFolder }) {
-  const [over, setOver] = useState(false);
-  const drop = (e) => {
-    e.preventDefault();
-    setOver(false);
-    if (e.dataTransfer.files.length) onFiles(e.dataTransfer.files);
-  };
   return html`<${Fragment}
     ><h1
       style="font-size: clamp(34px, 5.4vw, 50px); line-height: 1.1; font-weight: 500; letter-spacing: -.035em; text-align: center; text-wrap: balance"
@@ -26,27 +21,10 @@ export function Welcome({ notice, saved, onForget, onFiles, onSamples, onFolder 
     <p class="g" style="margin-top: 16px; font-size: 17px; text-align: center; text-wrap: balance">
       Add a photo or scan. Billdesk reads it, checks the numbers and drafts an answer for your customer.
     </p>
-    <label
-      class=${over ? 'dz over' : 'dz'}
-      onDragOver=${(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave=${() => setOver(false)}
-      onDrop=${drop}
-      style="margin-top: 36px"
-      ><input
-        type="file"
-        multiple
-        accept="image/*"
-        class="fi"
-        onChange=${(e) => {
-          onFiles(e.target.files);
-          e.target.value = '';
-        }}
-      /><span class="p" aria-hidden="true">Choose bills</span
+    <${DropZone} top=${36} accept="image/*" onFiles=${onFiles}
+      ><span class="p" aria-hidden="true">Choose bills</span
       ><span style="margin-top: 14px; font-size: 15px">or drop them here</span
-      ><span class="g" style="font-size: 13px; margin-top: 2px">JPG or PNG, one or many at a time</span></label
+      ><span class="g" style="font-size: 13px; margin-top: 2px">JPG or PNG, one or many at a time</span><//
     >
     <div
       style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 20px"
@@ -181,30 +159,24 @@ const download = (name, text) => {
 
 export function Results({ set, jobs, items, ai, onPick, onFiles, onConnect, onRetry, onReplace, onOpen, onBack }) {
   const [state, setState] = useState({ busy: '', error: '', saved: '' });
+  const pick = async (files) => {
+    setState({ busy: '', saved: '', error: '' });
+    try {
+      await onPick(files);
+    } catch (error) {
+      setState({ busy: '', saved: '', error: error.message });
+    }
+  };
   if (!set)
     return html`<${Fragment}
       ><${H1}>Make the two results files<//
       ><${Sub}>Billdesk reads every bill in the folder and answers the 12 questions for each one.<//>
-      <label class="dz" style="margin-top: 28px"
-        ><input
-          type="file"
-          webkitdirectory
-          multiple
-          class="fi"
-          onChange=${async (e) => {
-            const files = [...e.target.files];
-            e.target.value = '';
-            setState({ busy: '', saved: '', error: '' });
-            try {
-              await onPick(files);
-            } catch (error) {
-              setState({ busy: '', saved: '', error: error.message });
-            }
-          }}
-        /><span class="p" aria-hidden="true">Choose folder</span
-        ><span class="g" style="margin-top: 14px; padding: 0 20px; text-align: center"
-          >It should hold the bills and the two blank CSV files</span
-        ></label
+      <${DropZone} top=${28} folder onFiles=${pick}
+        ><span class="p" aria-hidden="true">Choose folder</span
+        ><span style="margin-top: 14px; font-size: 15px">or drop the folder or files here</span
+        ><span class="g" style="font-size: 13px; margin-top: 2px; padding: 0 20px; text-align: center"
+          >The bills and the two blank CSV files</span
+        ><//
       >
       <p role="alert" class="err" style="margin-top: 12px">${state.error}</p>
       <button type="button" class="b" onClick=${onBack} style="margin-top: 12px">Back</button><//

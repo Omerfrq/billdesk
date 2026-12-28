@@ -58,7 +58,7 @@ The files in `../output` were made this way, with Claude Opus 5.6.
 
 Both files go to `../output`. Use `--out <folder>` to put them somewhere else. Rows, columns and their order come from the templates. A bill that fails gets one more try. If it still can't be read, nothing is written, so a half-finished file can't be mistaken for a complete one.
 
-The app makes the same two files: on the start screen, choose **Make results files** and pick the folder.
+The app makes the same two files: on the start screen, choose **Make results files** and pick or drop the folder.
 
 ## Put it online
 

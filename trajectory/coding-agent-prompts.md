@@ -251,3 +251,11 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 61.
 
 > i mean use the app to generate that using the claude plan usage?
+
+62.
+
+> can you create a video for this for me?
+
+63.
+
+> also here they should also be able to drop files too

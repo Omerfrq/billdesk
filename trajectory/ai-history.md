@@ -2350,3 +2350,58 @@ The K-Electric answer is now right, and the rest hold: 180/180 fields, and no wr
 The AI history export picked up a helper agent's report and listed it as something you typed. That's wrong, so I'm removing it before pushing.
 
 - _Bash_
+
+**Claude Code**
+
+**That worked, and Billdesk is ready to submit.** Both results files are now in `output/` on GitHub, made by your code through Claude Code in this session, with no API key.
+
+**Results, compared with my own hand reading of the 10 bills**
+- **Level 1:** all 180 fields match.
+- **Level 2:** 117 of 120 answers match word for word, and I found no wrong figures in the other three. One differs only in capital letters. The other two read a damaged "01--CT" on the LESCO bills as 1 October, which makes sense.
+- **Format:** 10 and 120 rows in the original order, with no empty cells.
+
+**What I changed**
+- **Claude plan option:** setting `MODEL_PROVIDER=claude-code` makes the results command use Claude Code. It isn't in the app itself, because Anthropic doesn't allow apps to offer plan sign-in to other people. The README explains this and says how the files were made.
+- **A bug the first real run found:** late payment dates printed as a range, like "21-Apr - 23-Apr", were being dropped. I fixed that in the code and ran all 10 bills again. The files are from that second run, unedited.
+
+Anthropic's terms don't directly mention personal scripts like this one. They allow ordinary use of your own plan, and I found nothing that rules this out.
+
+**To submit**
+1. Confirm the deadline at app-challenge.10pearls.com/submit. The guide says both Wednesday 30 December and Sunday.
+2. Submit `https://github.com/Omerfrq/billdesk`.
+
+**Worth doing first if you have time**
+- Skim `trajectory/ai-history.md`, which is public and includes your messages.
+- Ask a fluent reader to check the Urdu replies.
+- Record the optional demo video, up to 3 minutes.
+
+## Me
+
+> can you create a video for this for me?
+
+**Claude Code**
+
+Yes. I'll record the real app, with real AI reading the bills and no staged results, covering the six things the guide asks for in under 3 minutes. First I'll check the recording tools.
+
+- _Bash_
+- _Bash_
+
+## Me
+
+> also here they should also be able to drop files too
+
+**Claude Code**
+
+Good catch. I'll add dropping there before I record, so the video shows the final app.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/drop.png
+
+**Claude Code**
+
+Dropping works on both screens: a folder, folders inside folders, or loose files. I'll re-run the full flows and push, then record.
+
+- _Bash_
