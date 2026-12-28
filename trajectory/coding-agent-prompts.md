@@ -259,3 +259,11 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 63.
 
 > also here they should also be able to drop files too
+
+64.
+
+> write the voiceover script timed to the video and subtle music if suitable
+
+65.
+
+> from the video lets drop the vercel link and add the logo please

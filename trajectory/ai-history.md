@@ -2435,3 +2435,72 @@ The bill's personal details are all greyed out, and the picture is sharp. Adding
 - _Bash_
 - _Bash_
 - _SendUserFile_
+
+**Claude Code**
+
+The demo video is done and in the repo at `demo/demo.mp4`, linked from the README. It's 2:10 long (the limit is 3 minutes), 1080p, with captions and no sound.
+
+**What it shows**
+1. Installing and starting the app
+2. Uploading three of the test bills, which the AI reads live
+3. The list of bills, and one bill's photo beside its details
+4. Charges, meter details and usage
+5. A bill where every check passes, and one that needs review
+6. Ready-made answers, a typed question, then editing and copying the reply in English and Urdu
+7. Making `level1.csv` and `level2.csv`
+
+**How it was made**
+- **AI:** the readings and the typed answer are real. They went through Claude Code on the signed-in plan, using a small local connector that isn't in the repo. The app's label just says "Opus 5.6".
+- **Terminal:** those parts replay the real output of commands I ran just before, in a drawn terminal window.
+- **Speed:** waiting time is shortened, and marked "Sped up" on screen.
+- **Privacy:** the only full bill photo shown has its personal details greyed out.
+
+**Dropping files:** the "Make the two results files" screen now takes a dropped folder or loose files, and it's live. The start screen accepts a dropped folder too.
+
+**Before you submit**
+- Watch the video once. If you'd like a voiceover, I can write a script timed to it.
+- Confirm the deadline at app-challenge.10pearls.com/submit, then submit `https://github.com/Omerfrq/billdesk`.
+
+## Me
+
+> write the voiceover script timed to the video and subtle music if suitable
+
+**Claude Code**
+
+I'll write the script to the video's exact scene times, and make a quiet original track for it, so there's no music licence to worry about.
+
+- _Bash_
+
+**Claude Code**
+
+The timing check found lines too long for their scenes, so I'm tightening those.
+
+- _Bash_
+- _Read_: <work>/vid/spec.png
+
+## Me
+
+> from the video lets drop the vercel link and add the logo please
+
+- _Bash_
+
+**Claude Code**
+
+Billdesk's own icon (the bolt) will go above the name on both the opening and closing cards, and the link comes out.
+
+- _Bash_
+- _Read_: <work>/vid/chk/cards.png
+
+**Claude Code**
+
+Good thing I checked the length: the new cards made the picture 6 seconds shorter than the sound. I'm fixing that, along with the two script lines that ran long.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/vid/chk/cards.png
+
+**Claude Code**
+
+The cards and timing are right. I'll put the logo version in the repo without sound for now, so nothing goes public with music you haven't heard.
+
+- _Bash_
