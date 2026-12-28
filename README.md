@@ -4,7 +4,7 @@ Billdesk reads a photo of a Pakistani electricity bill, checks the sums and draf
 
 **Try it: [billdesk-pink.vercel.app](https://billdesk-pink.vercel.app/)**. The sample bills open without a key.
 
-**[Watch the demo](demo/demo.mp4)** (2 minutes, no sound)
+**[Watch the demo](demo/demo.mp4)** (2 minutes, captions and quiet music)
 
 ![Open a bill and the reply is already written](docs/reply.webp)
 

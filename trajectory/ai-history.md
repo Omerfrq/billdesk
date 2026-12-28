@@ -2504,3 +2504,29 @@ Good thing I checked the length: the new cards made the picture 6 seconds shorte
 The cards and timing are right. I'll put the logo version in the repo without sound for now, so nothing goes public with music you haven't heard.
 
 - _Bash_
+- _Bash_
+- _SendUserFile_
+
+**Claude Code**
+
+The voiceover script, a version of the video with music, and the logo change are done.
+
+- **Logo:** the opening and closing cards now show the Billdesk bolt icon above the name, and the Vercel link is gone. This version is on GitHub, still without sound.
+- **Script:** there are 17 short lines, each with a start time, an end time and what's on screen. Every line fits its scene at a calm pace of about 140 words a minute.
+- **Subtitles:** the `.srt` file has the same lines, for a teleprompter or a video editor.
+- **Music:** it's a soft pad with a few plucked notes, quiet enough to sit under a voice. I generated it from scratch, so there's nothing to license. I can check its level but can't hear it, so please listen before using it.
+
+To add your voice, record it as one audio file while the video plays, then send it here. I'll line it up and lower the music while you speak.
+
+Files are in `<work>/vid/`:
+- `<work>/vid/demo-music.mp4`
+- `<work>/vid/voiceover.md`
+- `<work>/vid/voiceover.srt`
+
+Do you want me to replace the silent video on GitHub with the music version now, or wait for your voiceover?
+
+## Me
+
+> push the music version
+
+- _Bash_
