@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from '/vendor/hooks.js';
 import { html, tip, Dot, Icon, Logo, TipCard, Twice, companyName, shortName } from './ui.js';
 import { AnswerPanel } from './reply.js';
 import { enlarge } from './enlarge.js';
+import { around, linesBox } from '../core/places.js';
 import { chargesView, checksView, dueState, meterFacts, openPoints, paySteps, paymentsView, status, title, toConfirm, tryValue, usageView } from './view.js';
 import { dateName, dateShort, monthName, num, pkr } from '../core/format.js';
 import { caseStatus, reviewNotes } from '../core/checks.js';
@@ -28,16 +29,17 @@ function Header({ bill }) {
   return html`<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px"><div><div style="font-size: 15px; font-weight: 500">To pay now</div><div class="big">${pkr(due.amount)}</div>${note('look', due.line, 'var(--warn)')}</div><div class="was"><div style="font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.02em">${pkr(bill.payable)}</div><div class="g">if paid by ${dateName(bill.dueDate)}</div></div></div>`;
 }
 
-function Charges({ bill, hover, setHover }) {
-  const [more, setMore] = useState(false), v = chargesView(bill), over = v.strip.find((p) => p.key === hover), hide = () => setHover('');
+function Charges({ item, bill, hover, setHover, onOpen }) {
+  const [more, setMore] = useState(false), v = chargesView(bill), source = linesBox(item.places), over = v.strip.find((p) => p.key === hover), hide = () => setHover('');
   return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now"><h2>${v.head}</h2><p class="g sub">${v.sub}</p>
     <div style="display: flex; justify-content: space-between; gap: 24px; margin-top: 22px">${v.halves.map(([name, amount], i) => html`<div style=${`text-align: ${i ? 'right' : 'left'}`}><div style="font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums">${num(amount)}</div><div class="g" style="margin-top: 2px; font-size: 15px">${name}</div></div>`)}</div>
     <div style="position: relative; margin-top: 6px">${over && html`<div role="status" class="tp tc" style=${`left: ${over.middle}%; transform: translateX(-${over.middle}%)`}><${TipCard} name=${over.name} rows=${[[over.color, ...over.text.split(', ').reverse()]]} /></div>`}
       <div role="group" aria-label="What makes up the total" style="display: flex; gap: 3px">${v.strip.map((p) => html`<button type="button" key=${p.key} class="sg" aria-label=${`${p.name}: ${p.text}`} onMouseEnter=${() => setHover(p.key)} onMouseLeave=${hide} onFocus=${() => setHover(p.key)} onBlur=${hide} onClick=${() => setHover(p.key)} style=${`flex: ${p.width.toFixed(2)} 1 0`}><span style=${`background: ${p.color}; opacity: ${hover && over && hover !== p.key ? 0.35 : 1}`}></span></button>`)}</div></div>
     ${v.rows.length > 0 && html`<h3 style="margin: 32px 0 8px; font-size: 15px; font-weight: 500">${v.listHead}</h3>
     <div>${v.rows.map((r) => html`<div key=${r.key} onMouseEnter=${() => setHover(r.key)} onMouseLeave=${hide} style=${`display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 0 -10px; padding: 13px 10px; border-top: 1px solid var(--line); background: ${hover === r.key ? 'var(--hover)' : 'transparent'}`}><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 9px; font-size: 15px"><span aria-hidden="true" style=${`flex: none; width: 9px; height: 9px; border-radius: 50%; background: ${r.color}`}></span>${r.name}</div><div class="g" style="padding-left: 18px">${r.about}</div></div><div style="font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums">${r.amount}</div></div>`)}</div>`}
-    <button type="button" class="b" onClick=${() => setMore(!more)} aria-expanded=${more} style="margin-top: 16px">${more ? 'Hide bill lines' : 'Show every line on the bill'}</button>
-    ${more && html`<table class="t" style="margin-top: 14px"><tbody>${v.lines.map(([a, b]) => html`<tr><th scope="row" class="g">${a}</th><td>${b}</td></tr>`)}${v.totals.map(([a, b]) => html`<tr><th scope="row" style="font-weight: 500">${a}</th><td style="font-weight: 500">${b}</td></tr>`)}</tbody></table>`}</section>`;
+    ${source && html`<figure class="cp" style="margin-top: 32px"><h3 style="margin: 0; font-size: 15px; font-weight: 500">As printed on the bill</h3><${Cut} item=${item} box=${source} label="the charges and taxes" side=${0.012} edge=${-0.001} onOpen=${onOpen} /></figure>`}
+    ${!source && v.more && html`<button type="button" class="b" onClick=${() => setMore(!more)} aria-expanded=${more} style="margin-top: 16px">${more ? 'Hide the bill lines' : `Show all ${v.lines.length} lines`}</button>`}
+    ${!source && more && html`<table class="t" style="margin-top: 14px"><tbody>${v.lines.map(([a, b]) => html`<tr><th scope="row" class="g">${a}</th><td>${b}</td></tr>`)}${v.totals.map(([a, b]) => html`<tr><th scope="row" style="font-weight: 500">${a}</th><td style="font-weight: 500">${b}</td></tr>`)}</tbody></table>`}</section>`;
 }
 
 const Key = ({ color, children }) => html`<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" style=${`width: 10px; height: 10px; border-radius: 3px; background: ${color}`}></span>${children}</span>`;
@@ -98,7 +100,7 @@ function Confirm({ item, ask, onChange, onOpen }) {
 
 /** The lines of one check added up, next to where they are printed on the bill. */
 function Working({ item, check, onOpen }) {
-  const { key, name, rows, ours, shown, dot, working } = check, boxes = item.places?.[key] ?? [], box = boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null;
+  const { key, name, rows, ours, shown, dot, working } = check, box = around(item.places?.[key] ?? []);
   const amount = (v, i) => (i ? `${v < 0 ? '−' : '+'} ${num(Math.abs(v))}` : num(v).replace('-', '−'));
   return html`<div class="fade"><h3 style="margin: 0; font-size: 15px; font-weight: 500">${{ units: 'How the units add up', charges: 'How the charges add up', taxes: 'How the taxes add up', bill: 'How the bill adds up' }[key]}</h3>
     ${box && html`<figure class="cp"><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${-0.002} onOpen=${onOpen} /><figcaption class="g">From the bill photo</figcaption></figure>`}

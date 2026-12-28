@@ -1943,3 +1943,67 @@ Building it for real: a proper table, the latest 6 months first with "Show all",
 Clean in light, dark, narrow and phone. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+The payments table is live at https://billdesk-pink.vercel.app/ (refresh to see it).
+
+- **Years:** months are grouped under their year, newest first.
+- **Each row:** the month, what was billed, what was paid, and a status: Paid, No payment, Paid in part or In credit.
+- **Long histories:** a 12-month bill shows the latest 6 months, with a "Show all 12 months" button below.
+- **Solar customers:** months in credit show a minus amount and "In credit", so they don't look like missed payments.
+
+I checked it in light and dark mode, on a narrow window and at phone size. All 27 tests pass, including a new one for this table.
+
+The two result files the challenge requires, `output/level1.csv` and `output/level2.csv`, still don't exist. They need a run with a real AI key, and I can't save a key in this session. You can run it on your computer with the key in `source/.env`, or start a new session on the `billdesk` repo and add the key there. The guide gives two deadlines, Sunday in one place and Wednesday 30 December, 11:59 PM PKT in another, so please check the submission page and do this next.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> is this show every line on bill just for source?
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Yes, mostly. It lists the charges as the bill words them, plus the bill's printed totals, so staff can compare with the paper. It's typed-out text, not the photo ("View bill" shows that).
+
+It earns its place only when the bill has more detail than the summary:
+
+- **K-Electric:** useful. The four summary rows open into 9 printed lines, such as each unit slab, fuel adjustment and sales tax.
+- **LESCO July (your screenshot) and August:** pointless. The bill prints only one charges total and one tax total, so the button repeats the two rows above it. The only new figures are totals, and those are already elsewhere on the page.
+- **LESCO September:** slightly useful, because it shows the 3,332 subsidy that the summary folds into Electricity.
+
+I'd hide the button when it has nothing new to show, and rename it **"Show all 9 lines"** (using the bill's real count) so people know what they'll get.
+
+Want me to make that change and push it?
+
+## Me
+
+> should we do a similar source ui>
+
+**Claude Code**
+
+Yes. The photo shows every line as printed, so it does this button's job better than retyped text. I'll check which bills have that area located, then build it.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/CL.png
+
+**Claude Code**
+
+Two fixes before this goes out. Islamabad's subsidy line has disappeared, because my "adds something" test only counted lines. And on tilted photos the crop cuts off the last row's name.
+
+- _Bash_
+- _Read_: <work>/a1/CL.png
+
+**Claude Code**
+
+Both fixed: the subsidy line is back and "Current Bill" shows in full. Pushing.
+
+- _Bash_

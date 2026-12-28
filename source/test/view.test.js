@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PRACTICE } from './practice-bills.js';
 import { toRecord } from '../core/record.js';
 import { chargesView, checksView, dueState, meterFacts, paySteps, paymentsView, tryValue, usageView } from '../web/view.js';
+import { linesBox } from '../core/places.js';
 
 const bills = Object.fromEntries(Object.entries(PRACTICE).map(([id, raw]) => [id, toRecord(raw)])), ke = bills.KESC_0008;
 
@@ -39,4 +40,18 @@ test('the payment table shows every past month with its year, amounts and state'
   assert.deepEqual(cells.at(-1), { year: '2026', name: 'July', state: 'none', billed: '38,441', paid: '0' });
   const [credit] = paymentsView(bills.LESCO_0005).cells.filter((c) => c.state === 'credit');
   assert.match(credit.billed, /^−/);
+});
+
+test('the charges tab offers the typed lines only when they say more than the summary', () => {
+  assert.equal(chargesView(bills.KESC_0008).more, true);
+  assert.equal(chargesView(bills.IESCO_0004).more, true); // its subsidy
+  assert.equal(chargesView(bills.LESCO_0005).more, false);
+});
+
+test('the printed charges are cut from the photo only when charges and taxes were both found', () => {
+  assert.equal(linesBox(undefined), null);
+  assert.equal(linesBox({ charges: [[0.3, 0.6, 0.38, 0.62]], taxes: [] }), null);
+  const [l, t, r, b] = linesBox({ charges: [[0.3, 0.6, 0.38, 0.62]], taxes: [[0.31, 0.63, 0.37, 0.65]] });
+  assert.ok(l === 0 && t < 0.6 && r === 0.38 && b > 0.65);
+  assert.deepEqual(linesBox({ charges: [[0.5, 0.3, 0.95, 0.4]], taxes: [[0.5, 0.4, 0.95, 0.5]] }), [0.5, 0.3, 0.95, 0.5]);
 });

@@ -53,13 +53,15 @@ export function chargesView(bill) {
   const ordered = first ? [first, ...shown.filter((p) => p !== first)] : shown;
   at = 0; for (const p of ordered) { p.middle = at + p.width / 2; at += p.width; }
   const rest = round2(total - (tail ?? first ?? { amount: 0 }).amount);
+  const lines = [...bill.charges, ...(bill.taxes.length ? bill.taxes : bill.totalTaxes ? [{ label: 'Taxes', amount: bill.totalTaxes }] : [])];
   return {
     head: credit ? (left || bill.arrears < 0 ? 'Your credit covered this month’s bill' : 'Nothing to pay this month') : big ? `${big.name}${big.name.endsWith('s') ? ' are ' : ' is '}${share(big.amount)} of this bill` : 'No charges could be read',
     sub: credit ? (bill.arrears < 0 ? `${pkr(-bill.arrears)} credit from before, less this month’s bill` : '') : change(bill),
     halves: tail ? [['This month', rest], [tail.key === 'left' ? 'Credit left' : 'Unpaid from before', tail.amount]] : first ? [[first.name, first.amount], ['Added on top', rest]] : [],
     strip: ordered, listHead: tail ? 'What makes up this month' : 'What is added on top',
     rows: [...ordered.filter((p) => p !== tail && p !== first), ...off].map((p) => ({ ...p, color: COLORS[p.key], about: p.key === 'due' ? 'Paid extra or credited on earlier bills' : about(bill, p.key), amount: num(p.amount).replace('-', '−') })),
-    lines: [...bill.charges, ...(bill.taxes.length ? bill.taxes : bill.totalTaxes ? [{ label: 'Taxes', amount: bill.totalTaxes }] : [])].map((l) => [l.label, num(l.amount).replace('-', '−')]),
+    more: lines.some((l) => !parts.some((p) => p.amount === l.amount)), // the bill prints an amount that the summary doesn't show
+    lines: lines.map((l) => [l.label, num(l.amount).replace('-', '−')]),
     totals: [['Total charges', bill.totalCharges], ['Total taxes', bill.totalTaxes], ['Current bill', bill.currentBill], ['Earlier dues or credit', bill.arrears]].filter(([, v]) => v !== null).map(([a, v]) => [a, num(v).replace('-', '−')])
   };
 }

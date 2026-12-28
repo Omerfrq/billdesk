@@ -215,3 +215,11 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 52.
 
 > go with the table layout and push it
+
+53.
+
+> is this show every line on bill just for source?
+
+54.
+
+> should we do a similar source ui>

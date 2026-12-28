@@ -45,3 +45,14 @@ export function placesOn(bill, page) {
     late: many(bill.late.flatMap((s) => [[s.payable, 'payable after due date'], [s.surcharge, 'surcharge late']]))
   };
 }
+
+/** One box around several. */
+export const around = (boxes) => (boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null);
+
+/** The part of the bill that lists the charges and taxes, or null unless both were found. */
+export function linesBox(places) {
+  if (!places?.charges?.length || !places.taxes?.length) return null;
+  const [l, t, r, b] = around([...places.charges, ...places.taxes, ...(places.bill ?? [])]);
+  // Often only the amounts were found. Their names are printed to the left, and sit a little higher or lower when the photo is tilted.
+  return r - l < 0.3 ? [Math.max(0, r - 0.4), t - 0.004, r, b + 0.018] : [l, t, r, b];
+}
