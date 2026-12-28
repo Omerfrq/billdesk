@@ -203,3 +203,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 49.
 
 > when i click on the source image i dont see an expanded view
+
+50.
+
+> lets upscale the cropped image too for the source so its easier to read when we cropp it

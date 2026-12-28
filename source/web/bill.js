@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from '/vendor/hooks.js';
 import { html, tip, Dot, Icon, Logo, TipCard, Twice, companyName, shortName } from './ui.js';
 import { AnswerPanel } from './reply.js';
+import { enlarge } from './enlarge.js';
 import { chargesView, checksView, dueState, meterFacts, openPoints, paySteps, paymentsView, status, title, toConfirm, tryValue, usageView } from './view.js';
 import { dateName, dateShort, monthName, num, pkr } from '../core/format.js';
 import { caseStatus, reviewNotes } from '../core/checks.js';
@@ -65,10 +66,19 @@ function Payments({ bill }) {
 }
 
 /** A strip cut from the photo, so a reading can be compared at a glance. Clicking it opens the bill at that spot. */
-function Cut({ item, box, label, side = 0.03, edge = 0.008, full, onOpen }) {
-  if (!box) return html`<p class="g" style="margin-top: 12px">Open the original bill to compare it.</p>`;
-  const [l, t, r, b] = [Math.max(0, box[0] - side), Math.max(0, box[1] - edge), Math.min(1, box[2] + side), Math.min(1, box[3] + edge)], w = r - l, h = b - t;
-  return html`<button type="button" class="cut" aria-label=${`See ${label} on the original bill`} ...${tip('See it on the bill')} onClick=${() => onOpen(box)} style=${`display: block; position: relative; overflow: hidden; width: 100%; max-width: ${full ? 100 : Math.min(100, w * 160)}%; aspect-ratio: ${(w * item.width) / (h * item.height)}; margin-top: 14px; border-radius: 10px`}><img src=${item.src} alt="" style=${`position: absolute; max-width: none; width: ${100 / w}%; left: ${(-l / w) * 100}%; top: ${(-t / h) * 100}%; height: auto`} /></button>`;
+function Cut({ item, box, label, side = 0.03, edge = 0.008, onOpen }) {
+  const area = box && [Math.max(0, box[0] - side), Math.max(0, box[1] - edge), Math.min(1, box[2] + side), Math.min(1, box[3] + edge)], canvas = useRef();
+  useEffect(() => {
+    if (!area) return;
+    const photo = new Image();
+    let gone = false;
+    photo.onload = () => { if (!gone && canvas.current) { enlarge(canvas.current, photo, area, canvas.current.offsetWidth * Math.max(2, devicePixelRatio)); canvas.current.classList.remove('sk'); } };
+    photo.src = item.src;
+    return () => { gone = true; };
+  }, [item.src, area?.join()]);
+  if (!area) return html`<p class="g" style="margin-top: 12px">Open the original bill to compare it.</p>`;
+  const w = (area[2] - area[0]) * item.width, h = (area[3] - area[1]) * item.height;
+  return html`<button type="button" class="cut" aria-label=${`See ${label} on the original bill`} ...${tip('See it on the bill')} onClick=${() => onOpen(box)} style=${`max-width: ${Math.round(w * 2.5)}px`}><canvas ref=${canvas} class="sk" style=${`aspect-ratio: ${w / h}`}></canvas></button>`;
 }
 
 function Confirm({ item, ask, onChange, onOpen }) {
@@ -83,9 +93,10 @@ function Confirm({ item, ask, onChange, onOpen }) {
 function Working({ item, check, onOpen }) {
   const { key, name, rows, ours, shown, dot, working } = check, boxes = item.places?.[key] ?? [], box = boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null;
   const amount = (v, i) => (i ? `${v < 0 ? '−' : '+'} ${num(Math.abs(v))}` : num(v).replace('-', '−'));
-  return html`<div class="fade"><h3 style="margin: 0; font-size: 15px; font-weight: 500">${{ units: 'How the units add up', charges: 'How the charges add up', taxes: 'How the taxes add up', bill: 'How the bill adds up' }[key]}</h3><div class="wk"><div style="padding-top: 8px">
-    ${rows.length ? html`${rows.map(([label, v], i) => html`<div class="ad"><span class="g">${label}</span><span>${amount(v, i)}</span></div>`)}<div class="ad tt1"><span>Our total</span><span>${num(ours).replace('-', '−')}</span></div><div class="ad" style="font-weight: 500"><span>Printed on the bill</span><span style="display: flex; align-items: center; gap: 7px"><${Dot} kind=${dot} size="16" />${num(shown).replace('-', '−')}</span></div>` : html`<p class="g">${working}.</p>`}</div>
-    ${box && html`<figure><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${0.002} full onOpen=${onOpen} /><figcaption class="g">From the bill photo</figcaption></figure>`}</div></div>`;
+  return html`<div class="fade"><h3 style="margin: 0; font-size: 15px; font-weight: 500">${{ units: 'How the units add up', charges: 'How the charges add up', taxes: 'How the taxes add up', bill: 'How the bill adds up' }[key]}</h3>
+    ${box && html`<figure class="cp"><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${-0.002} onOpen=${onOpen} /><figcaption class="g">From the bill photo</figcaption></figure>`}
+    <div style="padding-top: 8px">
+    ${rows.length ? html`${rows.map(([label, v], i) => html`<div class="ad"><span class="g">${label}</span><span>${amount(v, i)}</span></div>`)}<div class="ad tt1"><span>Our total</span><span>${num(ours).replace('-', '−')}</span></div><div class="ad" style="font-weight: 500"><span>Printed on the bill</span><span style="display: flex; align-items: center; gap: 7px"><${Dot} kind=${dot} size="16" />${num(shown).replace('-', '−')}</span></div>` : html`<p class="g">${working}.</p>`}</div></div>`;
 }
 
 function Checks({ item, onChange, onOpen, setHover }) {

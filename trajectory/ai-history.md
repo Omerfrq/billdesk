@@ -1850,3 +1850,34 @@ It works: one click opens the bill at that spot. Zoomed in, though, the stacked 
 Much easier to read, like a highlighter on paper. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+Clicking the source image now opens the original bill, zoomed in on that spot with the numbers highlighted. It's live at https://billdesk-pink.vercel.app/; refresh the page to get it.
+
+- **Switching checks:** with the bill open, picking another number moves the highlight. Click its source image to jump there.
+- **Confirm a reading:** the photo strip in "Please confirm one reading" opens the same way.
+- **Phones:** the bill opens full screen at the same spot.
+- **Highlights:** these are now a soft tint, because the old outlines cut through the text when zoomed in.
+
+"Fit" shows the whole bill again, and "Hide bill" (the ✕ on phones) takes you back.
+
+## Me
+
+> lets upscale the cropped image too for the source so its easier to read when we cropp it
+
+**Claude Code**
+
+Agreed, it's squeezed into half the column. I'll give it the full width and draw it enlarged and sharpened. I'm using plain image sharpening rather than AI upscaling, because AI can invent digits and this is meant to be the proof.
+
+- _Bash_
+- _Read_: <work>/a1/e-0.png
+- _Read_: <work>/a1/e-3.png
+
+**Claude Code**
+
+Far easier to read, in both the printed and photographed bills. I'll trim the half-cut rows at the edges, check the confirm card, run the full flows and push.
+
+- _Bash_
+- _Read_: <work>/a1/F.png
+- _Bash_

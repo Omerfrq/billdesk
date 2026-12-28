@@ -95,7 +95,7 @@ body{margin:0;background:var(--bg)}a{color:var(--blue)}a:hover{color:var(--blue2
 .tn{display:block;font-weight:500}.tr{display:flex;align-items:center;gap:8px;margin-top:3px}.tr i{flex:none;width:9px;height:9px;border-radius:3px}.tr b{padding-left:14px;font-weight:500;font-variant-numeric:tabular-nums}
 .col::before{content:"";position:absolute;inset:-22px 1px 0;border-radius:6px;background:transparent;transition:background .12s}.col:hover::before{background:var(--hover)}.pm li{border-radius:10px;transition:background .12s}.pm li:hover{background:var(--hover)}
 .ll{flex:none;display:block;width:30px;height:30px;object-fit:contain;mix-blend-mode:multiply}[data-theme=dark] .ll{padding:2px;border-radius:8px;background:#fff;mix-blend-mode:normal}
-[data-theme=dark] img[src$="openai.svg"]{filter:invert(1)}[data-theme=dark] .bs img,[data-theme=dark] .cf img{filter:brightness(.92)}
+[data-theme=dark] img[src$="openai.svg"]{filter:invert(1)}[data-theme=dark] .bs img{filter:brightness(.92)}
 .v .th{margin:0 -4px 0 0}
 
 /* Checks: charges + taxes = current bill. Each number opens its own sum. */
@@ -103,9 +103,9 @@ body{margin:0;background:var(--bg)}a{color:var(--blue)}a:hover{color:var(--blue2
 .v .eq{flex:1 1 0;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;transition:border-color .15s}.v .eq:hover{border-color:var(--edge)}.v .eq[aria-pressed=true]{border-color:var(--ink)}
 .eq b{display:block;font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.eq>span{display:flex;align-items:center;gap:6px;margin-top:4px}
 .v .un{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:10px 0 28px;padding:0 16px}.un b{font-size:15px;letter-spacing:0}.un>span{margin:0}
-.wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 32px;align-items:start}.wk figure{margin:0}.wk figcaption{margin-top:6px;font-size:13px}.v .cut{cursor:zoom-in}.v .cut:not(:focus-visible){outline:1px solid var(--line)}.v .cut:not(:focus-visible):hover{outline-color:var(--faint)}[data-theme=dark] .wk img{filter:brightness(.92)}
+.v .cut{display:block;width:100%;margin-top:14px;border-radius:10px;overflow:hidden;cursor:zoom-in}.v .cut:not(:focus-visible){outline:1px solid var(--line)}.v .cut:not(:focus-visible):hover{outline-color:var(--faint)}.cut canvas{display:block;width:100%;border-radius:0}.cp{margin:0 0 8px}.cp figcaption{margin-top:6px;font-size:13px}[data-theme=dark] .cut canvas{filter:brightness(.92)}
 .ad{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}.ad span:last-child{white-space:nowrap}.tt1{margin-top:5px;padding-top:9px;border-top:1px solid var(--edge);font-weight:500}
-@container (max-width:520px){.es{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.es .eq:first-child{grid-column:2}.es i{text-align:center}.v .es .eq{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px}.es b{font-size:17px}.es .eq>span{margin:0}.v .un{width:calc(100% - 26px);margin-left:26px}.wk{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:520px){.es{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.es .eq:first-child{grid-column:2}.es i{text-align:center}.v .es .eq{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px}.es b{font-size:17px}.es .eq>span{margin:0}.v .un{width:calc(100% - 26px);margin-left:26px}}
 
 /* Shared bits */
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
