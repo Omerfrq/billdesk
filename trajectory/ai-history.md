@@ -1814,3 +1814,39 @@ Those two failures are from my test setup: I restarted the app without pointing 
 All clean now, including the real mismatch bill. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+The one-equation Checks layout is pushed and live at https://billdesk-pink.vercel.app/.
+
+- **Equation:** charges + taxes = current bill. Click any number to see its lines added up, our total, and what the bill prints. Units from the meter has its own row below.
+- **Source:** the matching strip from the bill photo sits beside the sum. With the original bill open, the same numbers are highlighted there too. If Billdesk can't find the numbers on a photo, the strip is left out.
+- **When something is off:** the sign becomes ≠, and the tab opens on the sum that doesn't match.
+- **When a total isn't printed:** it says "Not shown" with a grey mark, and clicking it explains why.
+- **Phones and narrow windows:** the equation stacks into rows.
+
+All 26 tests pass, and so do the full upload and results-file runs. Those runs used the stand-in AI, so the two results files for your submission still need a run with your real key.
+
+## Me
+
+> when i click on the source image i dont see an expanded view
+
+**Claude Code**
+
+Right, it was just a picture. I'm making it open the original bill, zoomed in on that exact spot with the numbers highlighted. The strip in "Please confirm one reading" will do the same.
+
+- _Bash_
+- _Read_: <work>/a1/S.png
+
+**Claude Code**
+
+It works: one click opens the bill at that spot. Zoomed in, though, the stacked outlines cut through the text, so I'm swapping them for a clean highlighter tint before pushing.
+
+- _Bash_
+- _Read_: <work>/a1/S2.png
+
+**Claude Code**
+
+Much easier to read, like a highlighter on paper. Pushing.
+
+- _Bash_

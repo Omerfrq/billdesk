@@ -199,3 +199,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 48.
 
 > go with the one equation layout and push it
+
+49.
+
+> when i click on the source image i dont see an expanded view

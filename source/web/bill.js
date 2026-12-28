@@ -64,41 +64,41 @@ function Payments({ bill }) {
     ${v.cells.length > 0 && html`<ul class="pm" style=${`grid-template-columns: repeat(${v.cells.length}, minmax(0, ${v.cells.length > 6 ? '1fr' : '64px'}))${v.cells.length > 6 ? '' : '; width: fit-content'}`}>${v.cells.map((c) => html`<li ...${tip(c.name, c.facts)} aria-label=${c.tip}>${Mark[c.state]}<span class="g" style="font-size: 12px">${c.month}</span></li>`)}</ul>`}</section>`;
 }
 
-/** A strip cut from the photo, so a reading can be compared without opening the bill. */
-function Cut({ item, box, label, side = 0.03, edge = 0.008, full }) {
+/** A strip cut from the photo, so a reading can be compared at a glance. Clicking it opens the bill at that spot. */
+function Cut({ item, box, label, side = 0.03, edge = 0.008, full, onOpen }) {
   if (!box) return html`<p class="g" style="margin-top: 12px">Open the original bill to compare it.</p>`;
   const [l, t, r, b] = [Math.max(0, box[0] - side), Math.max(0, box[1] - edge), Math.min(1, box[2] + side), Math.min(1, box[3] + edge)], w = r - l, h = b - t;
-  return html`<div role="img" aria-label=${`Cut from the bill: ${label}`} style=${`position: relative; overflow: hidden; width: 100%; max-width: ${full ? 100 : Math.min(100, w * 160)}%; aspect-ratio: ${(w * item.width) / (h * item.height)}; margin-top: 14px; border-radius: 10px`}><img src=${item.src} alt="" style=${`position: absolute; max-width: none; width: ${100 / w}%; left: ${(-l / w) * 100}%; top: ${(-t / h) * 100}%; height: auto`} /></div>`;
+  return html`<button type="button" class="cut" aria-label=${`See ${label} on the original bill`} ...${tip('See it on the bill')} onClick=${() => onOpen(box)} style=${`display: block; position: relative; overflow: hidden; width: 100%; max-width: ${full ? 100 : Math.min(100, w * 160)}%; aspect-ratio: ${(w * item.width) / (h * item.height)}; margin-top: 14px; border-radius: 10px`}><img src=${item.src} alt="" style=${`position: absolute; max-width: none; width: ${100 / w}%; left: ${(-l / w) * 100}%; top: ${(-t / h) * 100}%; height: auto`} /></button>`;
 }
 
-function Confirm({ item, ask, onChange }) {
+function Confirm({ item, ask, onChange, onOpen }) {
   const [typed, setTyped] = useState(num(item.bill[ask.key])), value = Number(typed.replace(/,/g, '')), valid = typed.trim() !== '' && Number.isFinite(value), test = valid ? tryValue(item.bill, ask.key, value) : null;
   const save = (e) => { e.preventDefault(); if (valid) onChange({ bill: test.next, confirmed: { ...item.confirmed, [ask.key]: value } }); };
-  return html`<form onSubmit=${save} class="cf"><h2>Please confirm one reading</h2><p class="g sub">${ask.why}</p><${Cut} item=${item} box=${item.places?.fields?.[ask.key]} label=${ask.name.toLowerCase()} />
+  return html`<form onSubmit=${save} class="cf"><h2>Please confirm one reading</h2><p class="g sub">${ask.why}</p><${Cut} item=${item} box=${item.places?.fields?.[ask.key]} label=${ask.name.toLowerCase()} onOpen=${onOpen} />
     <label for="fx" style="display: block; margin-top: 16px; font-weight: 500">${ask.name}</label><div style="display: flex; gap: 8px; margin-top: 6px"><input id="fx" class="in" inputmode="decimal" autocomplete="off" value=${typed} onInput=${(e) => setTyped(e.target.value)} aria-describedby="fxs" style="flex: 1; min-width: 0" /><button type="submit" class="p" disabled=${!valid}>Confirm</button></div>
     <p id="fxs" role="status" style=${`margin-top: 8px; color: ${!valid || test.ok === false ? 'var(--warn)' : test.ok ? 'var(--good2)' : 'var(--grey)'}`}>${valid ? test.text : 'Type the amount as a number.'}</p></form>`;
 }
 
 /** The lines of one check added up, next to where they are printed on the bill. */
-function Working({ item, check }) {
+function Working({ item, check, onOpen }) {
   const { key, name, rows, ours, shown, dot, working } = check, boxes = item.places?.[key] ?? [], box = boxes.length ? [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...boxes.map((b) => b[i]))) : null;
   const amount = (v, i) => (i ? `${v < 0 ? '−' : '+'} ${num(Math.abs(v))}` : num(v).replace('-', '−'));
   return html`<div class="fade"><h3 style="margin: 0; font-size: 15px; font-weight: 500">${{ units: 'How the units add up', charges: 'How the charges add up', taxes: 'How the taxes add up', bill: 'How the bill adds up' }[key]}</h3><div class="wk"><div style="padding-top: 8px">
     ${rows.length ? html`${rows.map(([label, v], i) => html`<div class="ad"><span class="g">${label}</span><span>${amount(v, i)}</span></div>`)}<div class="ad tt1"><span>Our total</span><span>${num(ours).replace('-', '−')}</span></div><div class="ad" style="font-weight: 500"><span>Printed on the bill</span><span style="display: flex; align-items: center; gap: 7px"><${Dot} kind=${dot} size="16" />${num(shown).replace('-', '−')}</span></div>` : html`<p class="g">${working}.</p>`}</div>
-    ${box && html`<figure><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${0.002} full /><figcaption class="g">From the bill photo</figcaption></figure>`}</div></div>`;
+    ${box && html`<figure><${Cut} item=${item} box=${box} label=${name.toLowerCase()} side=${0.012} edge=${0.002} full onOpen=${onOpen} /><figcaption class="g">From the bill photo</figcaption></figure>`}</div></div>`;
 }
 
-function Checks({ item, onChange, setHover }) {
+function Checks({ item, onChange, onOpen, setHover }) {
   const { bill, confirmed = {} } = item, v = checksView(bill), [ask] = toConfirm(item), done = bill.unsure.filter((u) => u.key in confirmed), by = Object.fromEntries(v.checks.map((c) => [c.key, c]));
   const [on, setOn] = useState(v.checks.find((c) => c.dot === 'look')?.key ?? 'charges');
   // While the original bill is open, mark the numbers of the chosen check on it.
   useEffect(() => { setHover(`check:${on}`); return () => setHover(''); }, [on]);
   const redo = (key) => { const { [key]: gone, ...rest } = confirmed; onChange({ confirmed: rest }); };
   const pick = (key, label = by[key].name) => html`<button type="button" class=${key === 'units' ? 'eq un' : 'eq'} onClick=${() => setOn(key)} aria-pressed=${on === key}><b>${by[key].shown === null ? 'Not shown' : num(by[key].shown).replace('-', '−')}</b><span class="g"><${Dot} kind=${by[key].dot} size="15" />${label}<span class="hid">, ${by[key].result}</span></span></button>`;
-  return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now">${ask && html`<${Confirm} key=${ask.key} item=${item} ask=${ask} onChange=${onChange} />`}
+  return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now">${ask && html`<${Confirm} key=${ask.key} item=${item} ask=${ask} onChange=${onChange} onOpen=${onOpen} />`}
     ${done.map((u) => html`<div class="g" style="display: flex; align-items: center; gap: 12px; margin: -10px 0 18px">${u.name} confirmed as ${num(confirmed[u.key])}<button type="button" class="vb" style="margin: 0" onClick=${() => redo(u.key)}>Change</button></div>`)}
     <h2>${v.head}</h2>${reviewNotes(bill).map((n) => html`<p class="g sub">${n}</p>`)}
-    <div class="ck"><div class="es">${pick('charges')}<i>+</i>${pick('taxes')}<i>${by.bill.dot === 'look' ? '≠' : '='}</i>${pick('bill')}</div>${pick('units', 'Units from the meter')}<${Working} key=${on} item=${item} check=${by[on]} /></div></section>`;
+    <div class="ck"><div class="es">${pick('charges')}<i>+</i>${pick('taxes')}<i>${by.bill.dot === 'look' ? '≠' : '='}</i>${pick('bill')}</div>${pick('units', 'Units from the meter')}<${Working} key=${on} item=${item} check=${by[on]} onOpen=${onOpen} /></div></section>`;
 }
 
 function Meter({ bill }) {
@@ -113,22 +113,30 @@ function spotsFor({ places }, tab, hover) {
   return { charges: ['elec', 'fixed', 'fuel', 'other', 'tax', 'due'], usage: ['units'], meter: ['units'], payments: ['payable', 'late'], checks: ['bill'] }[tab].flatMap((k) => places[k] ?? []);
 }
 
-function Photo({ item, spots, onClose, onRemove }) {
-  const [zoom, setZoom] = useState(false), [ready, setReady] = useState(false), close = useRef(), pc = (v) => `${(v * 100).toFixed(2)}%`;
+function Photo({ item, spots, at, onClose, onRemove }) {
+  const [zoom, setZoom] = useState(false), [ready, setReady] = useState(false), close = useRef(), page = useRef(), pc = (v) => `${(v * 100).toFixed(2)}%`;
   useEffect(() => { close.current?.focus({ preventScroll: true }); }, []);
+  // Opened from a strip: zoom in and bring that spot to the middle. Again once the panel has finished sliding, as its size changes.
+  useEffect(() => { if (at) setZoom(true); }, [at]);
+  useEffect(() => {
+    if (!at || !zoom || !ready) return;
+    const go = () => { const photo = page.current, view = photo.parentElement, [l, t, r, b] = at.box; view.scrollTo({ left: photo.offsetLeft + ((l + r) / 2) * photo.offsetWidth - view.clientWidth / 2, top: photo.offsetTop + ((t + b) / 2) * photo.offsetHeight - view.clientHeight / 2 }); };
+    go(); const wait = setTimeout(go, 260);
+    return () => clearTimeout(wait);
+  }, [at, zoom, ready]);
   return html`<aside class="bp" aria-label="Original bill" onKeyDown=${(e) => e.key === 'Escape' && onClose()}><div class="bh"><h2 style="flex: 1; font-size: 18px">Original bill</h2><button type="button" class="ed" onClick=${() => setZoom(!zoom)}>${zoom ? 'Fit' : 'Zoom in'}</button><button type="button" ref=${close} class="ed" aria-label="Close bill" onClick=${onClose} style="min-width: 44px; justify-content: center"><${Icon} name="close" width="1.5" /></button></div>
-    <div class="bs"><div class=${ready ? '' : 'ph sk'} style=${`position: relative; width: ${zoom ? 180 : 100}%`}><img src=${item.src} onLoad=${() => setReady(true)} alt=${`${title(item)} bill`} style=${`display: block; width: 100%; height: auto; aspect-ratio: ${item.width} / ${item.height}; border-radius: 6px; opacity: ${ready ? 1 : 0}`} />${ready && spots.map(([l, t, r, b]) => html`<div aria-hidden="true" class="sp" style=${`left: ${pc(l)}; top: ${pc(t)}; width: ${pc(r - l)}; height: ${pc(b - t)}`}></div>`)}</div>
+    <div class="bs"><div ref=${page} class=${ready ? '' : 'ph sk'} style=${`position: relative; width: ${zoom ? 180 : 100}%`}><img src=${item.src} onLoad=${() => setReady(true)} alt=${`${title(item)} bill`} style=${`display: block; width: 100%; height: auto; aspect-ratio: ${item.width} / ${item.height}; border-radius: 6px; opacity: ${ready ? 1 : 0}`} />${ready && spots.map(([l, t, r, b]) => html`<div aria-hidden="true" class="sp" style=${`left: ${pc(l)}; top: ${pc(t + 0.003)}; width: ${pc(r - l)}; height: ${pc(b - t - 0.006)}`}></div>`)}</div>
       <${Twice} ask="Remove this bill" sure="Click again to remove" onYes=${onRemove} style="margin-top: 14px; min-height: 44px" /></div></aside>`;
 }
 
 export function BillScreen({ items, current, ai, find, menu, side, setSide, onPick, onChange, onRemove, onConnect }) {
-  const item = items.find((i) => i.id === current) ?? items[0], [tab, setTab] = useState('charges'), [panel, setPanel] = useState('ask'), [hover, setHover] = useState(''), before = useRef({ panel: 'ask', side: true });
+  const item = items.find((i) => i.id === current) ?? items[0], [tab, setTab] = useState('charges'), [panel, setPanel] = useState('ask'), [hover, setHover] = useState(''), [at, setAt] = useState(null), before = useRef({ panel: 'ask', side: true });
   // A closing panel stays on the page until it has slid away.
   const [last, setLast] = useState(panel), shown = panel === 'none' ? last : panel;
   useEffect(() => { if (panel !== 'none') return setLast(panel); const wait = setTimeout(() => setLast('none'), 260); return () => clearTimeout(wait); }, [panel]);
   const { bill } = item, points = openPoints(item), change = (part) => onChange(item.id, part);
-  useEffect(() => { setHover(''); setTab('charges'); }, [item.id]);
-  const showPhoto = () => { before.current = { panel, side }; setPanel('photo'); setSide(false); };
+  useEffect(() => { setHover(''); setTab('charges'); setAt(null); }, [item.id]);
+  const showPhoto = (box) => { setAt(box ? { box } : null); if (panel === 'photo') return; before.current = { panel, side }; setPanel('photo'); setSide(false); };
   const hidePhoto = () => { setPanel(before.current.panel); setSide(before.current.side); };
   const keys = (e) => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return; e.preventDefault(); const i = (TABS.findIndex(([k]) => k === tab) + step + TABS.length) % TABS.length; e.currentTarget.children[i].focus(); setTab(TABS[i][0]); };
   const View = { charges: Charges, usage: Usage, payments: Payments, checks: Checks, meter: Meter }[tab];
@@ -136,11 +144,11 @@ export function BillScreen({ items, current, ai, find, menu, side, setSide, onPi
     <div style="min-width: 0"><div class=${{ photo: 'two open', none: 'two solo', ask: 'two' }[panel]}><main class="bill" key=${item.id}><h1 class="hid">${title(item)}, ${caseStatus(bill)}</h1>
       <div class="row" style="gap: 12px 16px; margin-bottom: 24px"><span style="position: relative; flex: none; width: 44px; height: 44px"><${Logo} provider=${bill.provider} size="44" /><span role="img" aria-label="Electricity bill" style="position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); border: 2px solid var(--bg); display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 10 10" fill="#fff"><path d="M5.9.4 1.6 5.7h2.8L3.9 9.6l4.5-5.5H5.5z" /></svg></span></span>
         <div style="line-height: 1.4; flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 500">${companyName(bill.provider)}</div><div class="g">Electricity bill${bill.month ? `, ${monthName(bill.month)}` : ''}</div></div>
-        <span class="ln">${panel === 'none' && html`<button type="button" class="vb" onClick=${() => setPanel('ask')}>Reply to customer</button>`}<button type="button" class="vb" onClick=${panel === 'photo' ? hidePhoto : showPhoto} aria-expanded=${panel === 'photo'}>${panel === 'photo' ? 'Hide bill' : 'View bill'}</button></span></div>
+        <span class="ln">${panel === 'none' && html`<button type="button" class="vb" onClick=${() => setPanel('ask')}>Reply to customer</button>`}<button type="button" class="vb" onClick=${() => (panel === 'photo' ? hidePhoto() : showPhoto())} aria-expanded=${panel === 'photo'}>${panel === 'photo' ? 'Hide bill' : 'View bill'}</button></span></div>
       <${Header} bill=${bill} />
       <div role="tablist" aria-label="Bill information" onKeyDown=${keys} class="tl" style="margin-top: 22px">${TABS.map(([k, label]) => html`<button type="button" role="tab" key=${k} id=${k === tab ? 'tab-now' : undefined} aria-controls="tp" onClick=${() => setTab(k)} aria-selected=${k === tab} tabindex=${k === tab ? 0 : -1} style=${`color: ${k === tab ? 'var(--ink)' : 'var(--ink2)'}; border-bottom: 1.5px solid ${k === tab ? 'var(--ink)' : 'transparent'}`}>${label}${k === 'checks' && points > 0 && html`<span class="g tag">${points} to check</span>`}</button>`)}</div>
-      <div style="padding-top: 28px"><${View} key=${item.id} item=${item} bill=${bill} hover=${hover} setHover=${setHover} onChange=${change} /></div></main>
-      ${shown === 'photo' && html`<${Photo} item=${item} spots=${spotsFor(item, tab, hover)} onClose=${hidePhoto} onRemove=${() => { hidePhoto(); onRemove(item.id); }} />`}
+      <div style="padding-top: 28px"><${View} key=${item.id} item=${item} bill=${bill} hover=${hover} setHover=${setHover} onChange=${change} onOpen=${showPhoto} /></div></main>
+      ${shown === 'photo' && html`<${Photo} item=${item} spots=${spotsFor(item, tab, hover)} at=${at} onClose=${hidePhoto} onRemove=${() => { hidePhoto(); onRemove(item.id); }} />`}
       ${shown === 'ask' && html`<${AnswerPanel} leaving=${panel === 'none'} key=${item.id} item=${item} ai=${ai} onChange=${change} onTab=${setTab} onClose=${() => { before.current.panel = 'none'; setPanel('none'); }} onConnect=${onConnect} />`}
     </div></div></div>`;
 }
