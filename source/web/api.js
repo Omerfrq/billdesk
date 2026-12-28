@@ -1,4 +1,6 @@
 // Calls to Billdesk's own server. Errors come back as { code, message }, ready to show.
+import { PROVIDERS } from '../core/models.js';
+
 async function call(path, options = {}) {
   let response;
   try { response = await fetch(path, options); } catch { throw { code: 'offline', message: 'Billdesk’s server isn’t answering. Check that it is still running.' }; }
@@ -17,10 +19,10 @@ function withKey() {
   return { 'X-AI-Provider': using.provider, 'X-AI-Model': using.model, ...(keys[using.provider] && { 'X-AI-Key': keys[using.provider] }) };
 }
 
-let server; // What the server said about itself: its own key's model, if it has one, and the services.
-function connection() {
+let server = { own: null }; // The model set up in the server's .env, if there is one.
+export function connection() {
   const { keys, using } = tab(), now = using ?? server.own;
-  return { ...now, connected: !!now, typed: !!using, providers: server.providers.map((p) => ({ ...p, saved: p.id in keys || p.id === server.own?.provider })) };
+  return { ...now, connected: !!now, typed: !!using, providers: PROVIDERS.map((p) => ({ ...p, saved: p.id in keys || p.id === server.own?.provider })) };
 }
 
 // Hosts such as Vercel turn away requests over 4.5 MB, so make a very large photo smaller first.

@@ -6,7 +6,8 @@ import { PRACTICE } from './practice-bills.js';
 import { toRecord } from '../core/record.js';
 import { doubts, readBill } from '../ai/read-bill.js';
 import { answerQuestion } from '../ai/ask.js';
-import { PROVIDERS, createModel, providerForKey } from '../ai/providers.js';
+import { createModel } from '../ai/providers.js';
+import { PROVIDERS, providerForKey } from '../core/models.js';
 
 const photo = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#fff' } }).jpeg().toBuffer();
 const fake = (...replies) => { const asked = []; return { asked, ask: async (request) => { asked.push(request); return structuredClone(replies[Math.min(asked.length, replies.length) - 1]); } }; };

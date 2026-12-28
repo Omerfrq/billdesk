@@ -8,6 +8,8 @@ const LONG_EDGE = 2500, SMALL = 1800;
 export async function prepareImage(buffer) {
   let upright, size;
   try {
+    // Only photos. The image library also opens SVG and other formats, which can hold more than a picture.
+    if (!['jpeg', 'png', 'webp'].includes((await sharp(buffer).metadata()).format)) throw new Error('Not a photo');
     upright = await sharp(buffer, { limitInputPixels: 80_000_000 }).rotate().flatten({ background: '#fff' }).png({ compressionLevel: 1 }).toBuffer();
     size = await sharp(upright).metadata();
   } catch {

@@ -12,6 +12,7 @@ const daysFrom = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000
 export function dueState(bill, now = today()) {
   if (bill.payable === null) return { kind: 'unknown' };
   if (bill.payable <= 0) return { kind: 'credit', amount: creditLeft(bill) };
+  if (bill.paidStamp && bill.paidStamp.amount >= bill.payable - 1) return { kind: 'paid', amount: bill.payable };
   if (!bill.dueDate) return { kind: 'open', amount: bill.payable, line: 'The due date could not be read' };
   const days = daysFrom(now, bill.dueDate);
   if (days >= 0) return { kind: 'open', step: 0, amount: bill.payable, line: `Due ${dateName(bill.dueDate)}, ${days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}` };
@@ -27,7 +28,7 @@ export function paySteps(bill) {
     ...late.map((s, i) => ({ when: i === late.length - 1 && late.length > 1 ? 'After that' : s.until ? `Up to ${dateName(s.until)}` : 'After the due date', amount: pkr(s.amount), extra: s.surcharge === null ? 'Late surcharge included' : `${pkr(s.surcharge)} surcharge` }))];
 }
 
-export const COLORS = { elec: '#2f64c6', tax: '#1a9e86', fuel: '#d9622b', fixed: '#e0a106', other: '#b0468f', due: '#c9ccd3', left: '#c9ccd3', rest: '#8b8d95' };
+export const COLORS = { elec: 'var(--blue)', tax: 'var(--c-tax)', fuel: 'var(--c-fuel)', fixed: 'var(--c-fixed)', other: 'var(--c-other)', due: 'var(--c-due)', left: 'var(--c-due)', rest: 'var(--faint)' };
 
 const about = (bill, key) => {
   const subsidy = sum(bill.charges.filter((c) => c.type === 'subsidy').map((c) => c.amount));
@@ -87,13 +88,13 @@ export function usageView(bill) {
     sub: net ? 'Units used, minus units sent back to the grid' : last === null ? '' : `${num(bill.units ?? 0)} units this month, ${num(last)} a year ago`, used, back,
     bars: rows.map((r, i) => {
       const u = r.units ?? 0, size = r.units === null ? 0 : Math.max(2, Math.abs(u) * px), show = r.units !== null && (r.month === now || (!net && i === 0) || peak(r) || odd(r));
-      return { ...r, letter: monthShort(r.month)[0], rest: monthShort(r.month).slice(1), size, top: u < 0 ? zero : zero - size, below: u < 0, label: show ? num(Math.abs(u)) : '', color: u < 0 ? '#1a9e86' : r.month === now ? COLORS.elec : odd(r) ? '#e7b08f' : net ? '#8fb0ea' : i === 0 ? '#9a9ca3' : '#e4e4e7', tip: `${monthName(r.month)}: ${r.units === null ? 'not shown on the bill' : net ? `${num(Math.abs(u))} units ${u < 0 ? 'sent back' : 'used'}, net` : `${num(u)} units${odd(r) ? ', unusually high' : ''}`}` };
+      return { ...r, letter: monthShort(r.month)[0], rest: monthShort(r.month).slice(1), size, top: u < 0 ? zero : zero - size, below: u < 0, label: show ? num(Math.abs(u)) : '', color: u < 0 ? 'var(--c-tax)' : r.month === now ? COLORS.elec : odd(r) ? 'var(--odd)' : net ? 'var(--bar3)' : i === 0 ? 'var(--bar2)' : 'var(--bar)', name: monthName(r.month), facts: r.units === null ? [['', 'Not shown on the bill', '']] : net ? [['', u < 0 ? 'Units sent back' : 'Units used', num(Math.abs(u))]] : [['', 'Units', num(u)], ['', 'Against average', `${num(Math.abs(Math.round(u - mean)))} ${u < mean ? 'below' : 'above'}`]], tip: `${monthName(r.month)}: ${r.units === null ? 'not shown on the bill' : net ? `${num(Math.abs(u))} units ${u < 0 ? 'sent back' : 'used'}, net` : `${num(u)} units${odd(r) ? ', unusually high' : ''}`}` };
     })
   };
 }
 
 export function paymentsView(bill) {
-  const cells = bill.payments.map((r) => { const state = paymentState(r); return { month: monthShort(r.month), state, tip: `${monthName(r.month)}: ${state === 'credit' ? 'in credit, nothing to pay' : `billed ${pkr(r.billed)}, ${r.paid ? `paid ${pkr(r.paid)}` : 'no payment shown'}`}` }; });
+  const cells = bill.payments.map((r) => { const state = paymentState(r); return { month: monthShort(r.month), state, name: monthName(r.month), facts: state === 'credit' ? [['', 'In credit', pkr(Math.abs(r.billed))]] : [['', 'Billed', pkr(r.billed)], ['', 'Paid', r.paid ? pkr(r.paid) : 'None shown']], tip: `${monthName(r.month)}: ${state === 'credit' ? 'in credit, nothing to pay' : `billed ${pkr(r.billed)}, ${r.paid ? `paid ${pkr(r.paid)}` : 'no payment shown'}`}` }; });
   const count = (s) => cells.filter((c) => c.state === s).length, none = count('none'), part = count('part'), n = cells.length;
   if (!n) return { cells, head: 'No past payments on this bill', note: 'The bill doesn’t print a payment history.' };
   if (count('credit') === n) return { cells, head: `All of the last ${n} bills were in credit`, note: 'No payment was needed.' };

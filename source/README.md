@@ -90,6 +90,7 @@ Claude Code designed the screens and wrote the code and tests, directed by the a
 - **A person settles a doubtful digit.** The app cuts that part out of the photo and shows whether the typed number makes the sum work.
 - **The results files use the AI's own reading**, not corrections typed in the app, so anyone can make them again.
 - **Private details are left out.** The model is told not to copy names, addresses, or account and meter numbers, and there are no fields for them.
+- **Checked for safety.** The server only sends page files, turns away other sites and malformed addresses, only opens real JPG, PNG and WebP photos, and limits how often one visitor can call it on a public site. The security headers are in `vercel.json` and are used on both.
 - **Keys belong to the person who typed them.** On a shared site, nobody can use someone else's key.
 - **One set of rules.** `core/` is plain code shared by the app, the command and the tests.
 

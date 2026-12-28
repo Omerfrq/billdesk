@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI, ApiError as GeminiError } from '@google/genai';
 import OpenAI from 'openai';
+import { PROVIDERS, providerForKey } from '../core/models.js';
 import { AppError, NO_KEY } from './errors.js';
 
 const MAX_TOKENS = 32000, TIMEOUT = 5 * 60 * 1000;
@@ -10,14 +11,9 @@ const MAX_TOKENS = 32000, TIMEOUT = 5 * 60 * 1000;
 // Request settings that not every Claude model takes. Models without a note take all of them.
 const CLAUDE = { 'claude-haiku-5-5': { fallback: false }, 'claude-sonnet-5': { fallback: false }, 'claude-opus-4-8': { fallback: false }, 'claude-opus-4-7': { fallback: false }, 'claude-opus-4-6': { fallback: false }, 'claude-sonnet-4-6': { fallback: false }, 'claude-haiku-4-5': { fallback: false, thinking: false } };
 
-/** The first model of each service is the default. MODEL_NAME in .env also takes names that are not listed here. */
+/** How to call each service. Its models are in core/models.js. MODEL_NAME in .env also takes names that are not listed there. */
 const SERVICES = {
   anthropic: {
-    label: 'Claude', key: /^sk-ant-/, keyPage: 'https://platform.claude.com/settings/keys',
-    models: [
-      ['claude-opus-5-6', 'Opus 5.6'], ['claude-sonnet-5-6', 'Sonnet 5.6', 'half the price'], ['claude-haiku-5-5', 'Haiku 5.5', 'lowest price'], ['claude-fable-5-2', 'Fable 5.2', 'most capable, double the price'],
-      ...[['claude-opus-5-5', 'Opus 5.5'], ['claude-sonnet-5-5', 'Sonnet 5.5'], ['claude-fable-5-1', 'Fable 5.1'], ['claude-fable-5', 'Fable 5'], ['claude-opus-5', 'Opus 5'], ['claude-sonnet-5', 'Sonnet 5'], ['claude-opus-4-8', 'Opus 4.8'], ['claude-opus-4-7', 'Opus 4.7'], ['claude-opus-4-6', 'Opus 4.6'], ['claude-sonnet-4-6', 'Sonnet 4.6'], ['claude-haiku-4-5', 'Haiku 4.5']].map(([id, name]) => [id, name, '', true])
-    ],
     connect(apiKey, model) {
       const client = new Anthropic({ apiKey, timeout: TIMEOUT }), { fallback = true, thinking = true } = CLAUDE[model] ?? {};
       return async ({ system, text, images, schema, effort }) => {
@@ -36,8 +32,6 @@ const SERVICES = {
     }
   },
   gemini: {
-    label: 'Gemini', key: /^(AIza|AQ\.)/, keyPage: 'https://aistudio.google.com/apikey',
-    models: [['gemini-4-hydrogen', 'Gemini 4 Hydrogen'], ['gemini-helium', 'Gemini Helium', 'newest'], ['gemini-4-neon', 'Gemini 4 Neon', 'double the price'], ['gemini-4-carbon', 'Gemini 4 Carbon', 'higher price'], ['gemini-4-argon', 'Gemini 4 Argon', 'higher price']],
     connect(apiKey, model) {
       const client = new GoogleGenAI({ apiKey, httpOptions: { timeout: TIMEOUT } });
       return async ({ system, text, images, schema, effort }) => {
@@ -52,8 +46,6 @@ const SERVICES = {
     }
   },
   openai: {
-    label: 'OpenAI', key: /^sk-/, keyPage: 'https://platform.openai.com/api-keys',
-    models: [['gpt-6.2-sol', 'GPT-6.2 Sol'], ['gpt-6.1-terra', 'GPT-6.1 Terra', 'half the price'], ['gpt-6-luna', 'GPT-6 Luna', 'lowest price'], ['gpt-6.3-astra', 'GPT-6.3 Astra', 'most capable, higher price'], ['gpt-6.2-astra', 'GPT-6.2 Astra', '', true], ['gpt-6.1-sol', 'GPT-6.1 Sol', '', true]],
     connect(apiKey, model) {
       const client = new OpenAI({ apiKey, timeout: TIMEOUT });
       return async ({ system, text, images, schema, effort }) => {
@@ -67,11 +59,6 @@ const SERVICES = {
     }
   }
 };
-
-export const PROVIDERS = Object.entries(SERVICES).map(([id, s]) => ({ id, label: s.label, keyPage: s.keyPage, models: s.models.map(([model, name, about = '', older = false]) => ({ id: model, name, about, older })) }));
-
-/** Guess the service from the shape of the key, so people only have to paste it. */
-export const providerForKey = (key) => Object.keys(SERVICES).find((id) => SERVICES[id].key.test(key.trim())) ?? null;
 
 /** Turn an SDK error into something a helpdesk person can act on. Never include the raw text: it can echo the key. */
 function explain(error, label) {
@@ -88,11 +75,13 @@ function explain(error, label) {
 
 export function createModel({ provider, key, model }) {
   if (!key?.trim()) throw NO_KEY();
-  const id = provider || providerForKey(key), service = SERVICES[id];
-  if (!service) throw new AppError('bad_key', 'This doesn’t look like a Claude, Gemini or OpenAI key.');
-  const name = model || service.models[0][0], send = service.connect(key.trim(), name);
+  const id = provider || providerForKey(key), about = PROVIDERS.find((p) => p.id === id);
+  if (!about) throw new AppError('bad_key', 'This doesn’t look like a Claude, Gemini or OpenAI key.');
+  const name = model || about.models[0].id;
+  if (!/^[\w.:/-]{1,100}$/.test(name)) throw new AppError('bad_model', 'Pick a model from the list.');
+  const send = SERVICES[id].connect(key.trim(), name);
   return {
-    provider: id, label: service.label, model: name, name: service.models.find(([m]) => m === name)?.[1] ?? name,
+    provider: id, label: about.label, model: name, name: about.models.find((m) => m.id === name)?.name ?? name,
     /** Send text and images, get back an object that follows `schema`. */
     async ask({ system, text, images = [], schema, effort = 'high' }) {
       for (let attempt = 1; ; attempt++) {
@@ -101,7 +90,7 @@ export function createModel({ provider, key, model }) {
         } catch (error) {
           const broken = error instanceof SyntaxError || error?.code === 'incomplete';
           if (broken && attempt === 1) continue;
-          throw broken ? new AppError('incomplete', 'The AI didn’t finish its answer. Try again.') : explain(error, service.label);
+          throw broken ? new AppError('incomplete', 'The AI didn’t finish its answer. Try again.') : explain(error, about.label);
         }
       }
     }

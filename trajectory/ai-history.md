@@ -1560,3 +1560,168 @@ If you use Claude, its default model, Opus 5.6, needs 30-day data retention on y
 - _Bash_
 - _Bash_
 - _Read_: <work>/shots/samples.png
+
+**Claude Code**
+
+The sample bills have no names, addresses or account numbers showing, and the history has no private details. Pushing.
+
+- _Bash_
+- _mcp__claude-code-remote__create_environment_
+
+**Claude Code**
+
+I need a Vercel token for `api.vercel.com` to create the project and deploy it. You can make one at vercel.com under Account Settings, Tokens. A short expiry is fine.
+
+- _mcp__claude-code-remote__request_credential_
+
+**Claude Code**
+
+The secure form isn't available in this session, so I can't deploy it myself. I can still run Vercel's own build here, so your import works first time.
+
+- _Bash_
+
+**Claude Code**
+
+Good thing I checked: this would have failed on Vercel. Shortening the setting.
+
+- _Bash_
+
+**Claude Code**
+
+The bundle builds, at 116 MB. Vercel picked Node 26, so I'm pinning 22, then running that exact bundle, including word finding, to confirm nothing is missing.
+
+- _Bash_
+
+**Claude Code**
+
+Billdesk is pushed and public: https://github.com/Omerfrq/billdesk. **It isn't on Vercel yet**, because this session can't save the Vercel token I'd need to deploy.
+
+**To deploy it yourself:**
+1. Open https://vercel.com/new and import `Omerfrq/billdesk`.
+2. Set **Root Directory** to `source`. Without this, it won't work.
+3. Don't add any keys or change other settings. Click **Deploy**.
+
+After that, every push to `main` redeploys it. Send me the link and I'll check the live site.
+
+I ran Vercel's own build here and tested the result. The pages load, and reading a bill works with my stand-in AI. This also caught a settings error that would have failed your first deploy, which I fixed.
+
+**Changed for the public site:** a typed AI key used to be kept on the server, so any visitor could have used yours. Now it stays in that person's browser tab. Each visitor adds their own key, and the sample bills open without one.
+
+**Still needed before you submit:**
+- **Results files:** `level1.csv` and `level2.csv` don't exist yet, because no real AI has read the test bills. They're required. I can't take a key in this session, so either:
+  - start a new session on the `billdesk` repo, using the new `billdesk` environment I created, and tell me whether your key is for Claude, Gemini or OpenAI; or
+  - put your key in `source/.env` on your computer and run this inside `source`:
+    ```bash
+    npm ci
+    npm run results -- <bills folder> --templates <csv folder>
+    ```
+- **AI history:** our conversation is now public in `trajectory/ai-history.md`. I removed links, email addresses and the pasted invitation, but give it a quick read.
+- **Deadline:** check the submit page, since the guide gives both Wednesday 30 December and a Sunday.
+
+## Me
+
+> the meta previews are missing also for the dropdowns can we use shadcn style select instead of just native also audit for any security related issues and any design flaws 
+>
+> https://billdesk-pink.vercel.app/ deployed here
+
+**Claude Code**
+
+I'll start with the code and a request to reach the live site, so I can check what's actually deployed.
+
+- _mcp__claude-code-remote__update_environment_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The live site is reachable now. I've already spotted real issues in the code, so I'm confirming them locally before fixing anything.
+
+- _Bash_
+
+## Me
+
+> also this focus state looks weird
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Server side is written. Now the page: the dropdown, focus states, previews, and the design problems I found.
+
+- _Bash_
+- _Bash_
+
+## Me
+
+> Also can we have subtle animations for sidepanel close open and also skeleton loaders wwhen needed and fade in when we transition b/w states
+
+**Claude Code**
+
+The dropdown works by keyboard and mouse. I'll look at the screens, then add the motion.
+
+- _Read_: <work>/a1/d-select.png
+- _Read_: <work>/a1/d-edit.png
+- _Read_: <work>/a1/p-select.png
+- _Read_: <work>/a1/d-start2.png
+- _Read_: <work>/repo/source/web/preview.jpg
+- _Bash_
+- _Bash_
+
+## Me
+
+> there are no tooltips here on hover take inspiration from shadcn here. Also lets have a dark mode too for the whole website
+
+**Claude Code**
+
+Both make sense. I'll do one shared tooltip in the shadcn style, with a month, colour and value card for the chart, and dark mode through colour variables. First, a list of every colour in use.
+
+- _Bash_
+- _Read_: <work>/a1/m-mini.png
+- _Read_: <work>/a1/m-photo.png
+
+**Claude Code**
+
+Found one real product flaw in that screenshot. The sample bill carries a **PAID** stamp, but the app says "To pay now, overdue by 8 months". I'll check how that's handled.
+
+- _Bash_
+
+**Claude Code**
+
+The photo shows a PAID stamp for 3,430, but my sample reading left it out and the header never looks at stamps. I'm fixing that along with the tooltips and dark mode.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/A.png
+- _Read_: <work>/a1/B.png
+
+**Claude Code**
+
+Both themes look right, and so do the tooltips. Now the full end-to-end runs, the reading and answering skeletons, and phone in dark mode.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/C.png
+
+## Me
+
+> can we also show this ina better way do 2-3 variants so i can select also maybe a source
+
+- _Bash_
+- _Read_: <work>/a1/pd2.png
+
+**Claude Code**
+
+On touch, lifting the finger counts as "leaving" the page. Fixing that, and running the Vercel build and picture checks side by side.
+
+- _Bash_
+- _Read_: <work>/a1/D.png
+- _Bash_
+
+**Claude Code**
+
+The built output works under the strict headers. The tap was being cancelled by the previous tab losing focus, so that's a one-line fix, then I'll push.
+
+- _Bash_
+- _Bash_

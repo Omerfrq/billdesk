@@ -2,7 +2,8 @@
 // so people sharing one Billdesk never use each other's key. The server doesn't keep or log it.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PROVIDERS, createModel, providerForKey, testModel } from '../ai/providers.js';
+import { createModel, testModel } from '../ai/providers.js';
+import { PROVIDERS, providerForKey } from '../core/models.js';
 import { NO_KEY, AppError } from '../ai/errors.js';
 
 const file = fileURLToPath(new URL('../.env', import.meta.url));
@@ -27,9 +28,10 @@ export function modelFor({ key = '', provider = '', model = '' }) {
   return model && model !== own.model ? createModel({ key: env('API_KEY'), provider: own.provider, model }) : own;
 }
 const about = ({ provider, label, model, name }) => ({ provider, label, model, name });
-export const status = () => ({ own: own && about(own), providers: PROVIDERS });
+export const status = () => ({ own: own && about(own) });
 
-export async function connect({ key = '', provider = '', model = '' }) {
+export async function connect(choice) {
+  const [key, provider, model] = ['key', 'provider', 'model'].map((name) => (typeof choice?.[name] === 'string' ? choice[name] : ''));
   // The key's own shape wins over the picked service, so pasting a Gemini key with Claude picked still works.
   const id = (key && providerForKey(key)) || provider;
   const next = modelFor({ key: key.trim(), provider: id, model: id === provider ? model : '' });

@@ -173,3 +173,25 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 42.
 
 > I created the billdesk repo, push it its public also deploy to vercel
+
+43.
+
+> the meta previews are missing also for the dropdowns can we use shadcn style select instead of just native also audit for any security related issues and any design flaws 
+>
+> https://billdesk-pink.vercel.app/ deployed here
+
+44.
+
+> also this focus state looks weird
+
+45.
+
+> Also can we have subtle animations for sidepanel close open and also skeleton loaders wwhen needed and fade in when we transition b/w states
+
+46.
+
+> there are no tooltips here on hover take inspiration from shadcn here. Also lets have a dark mode too for the whole website
+
+47.
+
+> can we also show this ina better way do 2-3 variants so i can select also maybe a source
