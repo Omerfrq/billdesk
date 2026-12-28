@@ -16,10 +16,13 @@ export function modelFromEnv() {
   const key = env('API_KEY');
   if (!key || key === 'your-api-key-here') return null;
   const provider = env('MODEL_PROVIDER').toLowerCase();
-  if (provider && !PROVIDERS.some((p) => p.id === provider)) throw new AppError('bad_key', `MODEL_PROVIDER in .env should be one of ${PROVIDERS.map((p) => p.id).join(', ')}.`);
+  if (provider && !PROVIDERS.some((p) => p.id === provider))
+    throw new AppError('bad_key', `MODEL_PROVIDER in .env should be one of ${PROVIDERS.map((p) => p.id).join(', ')}.`);
   return createModel({ provider, key, model: env('MODEL_NAME') });
 }
-export function useEnv() { own = modelFromEnv(); }
+export function useEnv() {
+  own = modelFromEnv();
+}
 
 /** The model for one request: the key the page sent, or else the one in .env. */
 export function modelFor({ key = '', provider = '', model = '' }) {
@@ -31,7 +34,9 @@ const about = ({ provider, label, model, name }) => ({ provider, label, model, n
 export const status = () => ({ own: own && about(own) });
 
 export async function connect(choice) {
-  const [key, provider, model] = ['key', 'provider', 'model'].map((name) => (typeof choice?.[name] === 'string' ? choice[name] : ''));
+  const [key, provider, model] = ['key', 'provider', 'model'].map((name) =>
+    typeof choice?.[name] === 'string' ? choice[name] : ''
+  );
   // The key's own shape wins over the picked service, so pasting a Gemini key with Claude picked still works.
   const id = (key && providerForKey(key)) || provider;
   const next = modelFor({ key: key.trim(), provider: id, model: id === provider ? model : '' });

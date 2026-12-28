@@ -2132,3 +2132,75 @@ Corrections are kept now. That check opened the wrong bill, though: saved bills 
 That works: an old saved IESCO gets its strip as soon as it's opened, corrections stay, and bills not opened yet will refresh when you open them. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+Usage and Payments now work like Charges, and the IESCO September photo strip is fixed. Both are live at https://billdesk-pink.vercel.app/ (refresh first).
+
+**With the bill open:**
+- **Usage:** click a month's bar to zoom to that month's row on the bill. On K-Electric it goes to that month's bar in the printed chart. The current month goes to the meter reading.
+- **Payments:** click a past month to go to its row, or a pay-by date to go to that amount.
+- **Faint rows:** some rows are too faint to read, so the app works out where they are from the rows it can read. All four samples line up, and so did 10 other bills from the challenge folder.
+
+**IESCO source:** your browser was still using a saved copy of that sample from before the strip existed. Saved bills now update themselves when you open them, without using the AI. Just open IESCO September and "As printed on the bill" will appear at the bottom of the Charges tab.
+
+I also fixed an older bug: clicking "Try sample bills" again overwrote any corrections you'd saved on the samples.
+
+All 32 tests pass.
+
+## Me
+
+> Do all the optimizing we need to do and do a final audit so i can submit this
+
+**Claude Code**
+
+I'll start with the official guide and check the repo against it line by line, along with performance, security and accessibility.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/DOCS.png
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Only two of 149 templates lose a space, so I'll fix those and apply it. Then I'll split the big bill file and make the other fixes.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Now format, split the bill file, add preloading, caching and a test for each.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/LOGOS.png
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/TBL.png
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Everything passes except the dark check, whose script still looks for the old payments ticks that the table replaced. I'll fix the script, clear any leftover CSS, then commit and push.
+
+- _Bash_

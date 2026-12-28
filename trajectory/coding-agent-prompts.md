@@ -231,3 +231,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 56.
 
 > do the same for the Usage and Payments tabs also iesco september sample i dont see the bill siurce
+
+57.
+
+> Do all the optimizing we need to do and do a final audit so i can submit this

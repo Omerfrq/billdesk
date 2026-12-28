@@ -2,6 +2,8 @@
 
 Billdesk reads a photo of a Pakistani electricity bill, checks the sums and drafts the reply to the customer, in English and Urdu. It reads K-Electric, LESCO and IESCO bills.
 
+**Try it: [billdesk-pink.vercel.app](https://billdesk-pink.vercel.app/)**. The sample bills open without a key.
+
 ![Open a bill and the reply is already written](docs/reply.webp)
 
 ![Billdesk asks a person to confirm a figure that is hard to read](docs/check.webp)
@@ -27,6 +29,6 @@ Open http://localhost:3000 and choose **Try sample bills**. Those open without a
 | Folder | What is in it |
 | --- | --- |
 | `source/` | The app, its tests and `.env.example` |
-| `output/` | `level1.csv` and `level2.csv`, added once the test bills have been read |
+| `output/` | `level1.csv` and `level2.csv`, written here by `npm run results` |
 | `trajectory/` | The AI history and prompts |
 | `docs/` | The pictures above, made with invented bills |

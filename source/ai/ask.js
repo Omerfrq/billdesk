@@ -21,34 +21,55 @@ export const ASK_PROMPT = `You help staff at an electricity helpdesk in Pakistan
 const DAILY = [1, 2, 3, 4, 5, 6, 7, 10, 12, 24, 30, 31, 100, 365];
 
 function fill(reply, facts) {
-  const known = new Set([...numbersIn(facts), ...DAILY]), values = {};
+  const known = new Set([...numbersIn(facts), ...DAILY]),
+    values = {};
   for (const { id, expression, decimals } of reply.calculations) {
     const odd = numbersIn(expression).find((n) => !known.has(n));
     if (odd !== undefined) throw new Error(`${odd} in calculation ${id} is not on the bill`);
-    values[id] = calculate(expression).toLocaleString('en-US', { minimumFractionDigits: Number(decimals) % 2 ? 0 : Number(decimals), maximumFractionDigits: Number(decimals) });
+    values[id] = calculate(expression).toLocaleString('en-US', {
+      minimumFractionDigits: Number(decimals) % 2 ? 0 : Number(decimals),
+      maximumFractionDigits: Number(decimals)
+    });
   }
-  const put = (text) => text.replace(/\{\{\s*([\w-]+)\s*\}\}/g, (_, id) => { if (!(id in values)) throw new Error(`{{${id}}} has no calculation`); return values[id]; });
+  const put = (text) =>
+    text.replace(/\{\{\s*([\w-]+)\s*\}\}/g, (_, id) => {
+      if (!(id in values)) throw new Error(`{{${id}}} has no calculation`);
+      return values[id];
+    });
   const allowed = new Set([...known, ...numbersIn(Object.values(values).join(' '))]);
-  const en = put(reply.answer_en), ur = put(reply.answer_ur), stray = numbersIn(en).find((n) => !allowed.has(n));
+  const en = put(reply.answer_en),
+    ur = put(reply.answer_ur),
+    stray = numbersIn(en).find((n) => !allowed.has(n));
   if (stray !== undefined) throw new Error(`${stray} in the answer is not on the bill and not calculated`);
   return { en, ur };
 }
 
 export async function askBill(model, bill, question) {
-  const { unsure, ...data } = bill, facts = JSON.stringify({ ...data, checks: runChecks(bill).map(({ name, result, working }) => ({ name, result, working })) });
+  const { unsure, ...data } = bill,
+    facts = JSON.stringify({
+      ...data,
+      checks: runChecks(bill).map(({ name, result, working }) => ({ name, result, working }))
+    });
   let note = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
     const reply = await model.ask({
-      system: ASK_PROMPT, schema: ANSWER_SCHEMA, effort: 'medium',
+      system: ASK_PROMPT,
+      schema: ANSWER_SCHEMA,
+      effort: 'medium',
       text: `<bill>${facts}</bill>\n<listed_questions>${QUESTIONS.map((q) => `${q.key}: ${q.label}`).join('\n')}</listed_questions>\n<question>${question}</question>${note}`
     });
     if (QUESTIONS.some((q) => q.key === reply.known_question)) return answerFor(bill, reply.known_question);
     try {
       const { en, ur } = fill(reply, facts);
       return { key: 'custom', lead: en, rows: [], text: en, ur: { lead: ur, rows: [] } };
-    } catch (error) { note = `\n\nYour last answer was rejected: ${error.message}. Use only numbers from the bill data, and put every sum in calculations.`; }
+    } catch (error) {
+      note = `\n\nYour last answer was rejected: ${error.message}. Use only numbers from the bill data, and put every sum in calculations.`;
+    }
   }
-  throw new AppError('no_answer', 'The AI couldn’t back this answer with numbers from the bill. Try asking it another way.');
+  throw new AppError(
+    'no_answer',
+    'The AI couldn’t back this answer with numbers from the bill. Try asking it another way.'
+  );
 }
 
 /** The one entry point for any question, used by the app and the command line. */

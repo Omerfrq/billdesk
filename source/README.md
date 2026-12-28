@@ -2,6 +2,8 @@
 
 Billdesk is a helpdesk assistant for electricity bills. Staff add photos of K-Electric, LESCO and IESCO bills. It reads each one, checks the sums, and drafts a reply in English and Urdu that can be edited and copied.
 
+It also runs online, on phones too: [billdesk-pink.vercel.app](https://billdesk-pink.vercel.app/)
+
 ## What you need
 
 - Node.js 22 (made and tested on 22.24.0)
@@ -34,7 +36,7 @@ Open http://localhost:3000.
 Add a key in either place:
 
 - **In the app:** choose **Connect AI**, pick a service and a model, and paste the key. It stays in that browser tab until you close it, and goes with each request. The server doesn't keep it.
-- **In a file:** `cp .env.example .env`, then set `MODEL_PROVIDER`, `MODEL_NAME` and `API_KEY`.
+- **In a file:** `cp .env.example .env`, then set `MODEL_PROVIDER`, `MODEL_NAME` and `API_KEY`. `PORT` and `HOST` are optional.
 
 ## Make level1.csv and level2.csv
 
@@ -50,13 +52,13 @@ For example, with the challenge's test folder next to `source/`:
 npm run results -- ../test/bills --templates ../test/csv
 ```
 
-Both files go to `../output`. Use `--out <folder>` to put them somewhere else. Rows, columns and their order come from the templates. If any bill can't be read, nothing is written, so a half-finished file can't be mistaken for a complete one.
+Both files go to `../output`. Use `--out <folder>` to put them somewhere else. Rows, columns and their order come from the templates. A bill that fails gets one more try. If it still can't be read, nothing is written, so a half-finished file can't be mistaken for a complete one.
 
 The app makes the same two files: on the start screen, choose **Make results files** and pick the folder.
 
 ## Put it online
 
-`vercel.json` and `api/index.js` run the same app on Vercel. Import the repository there and set **Root Directory** to `source`. Don't add a key: each visitor uses their own, and a key set on Vercel is ignored. Photos pass through Vercel to the AI service and are not stored.
+`vercel.json` and `api/index.js` run the same app on Vercel. Import the repository there and set **Root Directory** to `source`. Don't add a key: each visitor uses their own, and a key set on Vercel is ignored. The code also reads `VERCEL`, which Vercel sets itself. Photos pass through Vercel to the AI service and are not stored.
 
 ## Run the tests
 
