@@ -1,0 +1,1518 @@
+# AI history
+
+The conversation with Claude Code that designed and built Billdesk, in order. Tool runs are listed by what they did. File paths, links, email addresses, thinking and tool output are left out.
+
+
+## Me
+
+> Lets start a new session new repo
+>
+> (The challenge invitation was pasted here. Left out, as it is someone else's message.)
+>
+> I will share the samples
+
+- _mcp__claude-code-remote__offer_new_repository_
+
+**Claude Code**
+
+Here's a form for the new repo, `billdesk` (rename it if you like). Don't see it? [Create it on GitHub](https://github.com/new?name=billdesk&visibility=private) and tell me.
+
+Then send me the sample bills, plus the full challenge rules, scoring and deadline if you have them. I'll start building once I have the bills.
+
+## Me
+
+> (uploaded OneDrive_1_28-12-2026.zip) Here Here I'll create the repo later, but you can start working on this. Let's do a design first for this.
+
+- _Bash_
+- _mcp__claude-artifacts__guide_
+- _Bash_
+- _Bash_
+- _Read_: <work>/samples/train/bills/IESCO_0004.jpg
+- _Read_: <work>/samples/train/bills/KESC_0004.png
+- _Read_: <work>/samples/train/bills/LESCO_0005.png
+- _ToolSearch_: select:mcp__claude-artifacts__create_from_type,mcp__claude-artifacts__list_files,mcp__claude-artifacts__read_file
+- _Read_: <work>/samples/train/bills/KESC_0008.png
+- _Read_: <work>/samples/train/bills/LESCO_0006.png
+- _mcp__claude-artifacts__create_from_type_
+- _mcp__claude-artifacts__guide_
+- _Read_: <work>/samples/test/bills/IESCO_0002.jpg
+- _Read_: <work>/samples/test/bills/LESCO_0008.png
+- _Read_: <work>/samples/test/bills/LESCO_0001.png
+- _Read_: <work>/samples/test/bills/KESC_0003.png
+- _mcp__claude-artifacts__read_file_
+- _ToolSearch_: select:mcp__claude-artifacts__upload_asset,mcp__claude-artifacts__describe_type
+- _Bash_
+- _Read_: <work>/sheet.png
+
+**Claude Code**
+
+I've read the guide and most of the bills. I'm now building the helpdesk screen on a design canvas with the sample bills, after covering the names, meter photos and locations the grey boxes missed.
+
+- _mcp__claude-artifacts__upload_asset_
+- _Bash_
+
+## Me
+
+> While designing, you can use the autonoma styles that we use, like the design language I meant.
+
+**Claude Code**
+
+Switching to the Autonoma look. I'll find how you've used it so far.
+
+- _Bash_
+- _Bash_
+- _mcp__claude-artifacts__list_artifacts_: lens
+- _mcp__claude-artifacts__read_file_
+- _Bash_
+- _mcp__claude-artifacts__publish_files_
+- _Skill_: anthropic-skills:artifact-emulator
+- _ToolSearch_: +emulator caller answers files type
+- _Bash_
+- _Bash_
+- _mcp__claude-artifacts__emulator_type_files_
+- _Bash_
+- _Read_: /opt/frame-emulator/run/look-PcRfyf/look.png
+- _Read_: /opt/frame-emulator/run/look-cDdI4o/look.png
+- _Read_: /opt/frame-emulator/run/look-8l4Aq8/look.png
+
+**Claude Code**
+
+The look works, but on narrower laptop windows the details drop below the bill. I'm fixing that and checking the rest.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/s1.png
+- _Read_: <work>/s3.png
+- _Read_: <work>/s4.png
+- _Bash_
+- _Read_: <work>/m.png
+- _Bash_
+- _Read_: <work>/s1.png
+
+**Claude Code**
+
+The Urdu switch doesn't respond in my check, though its logic is right. I'm finding out why before I update the canvas.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/s1.png
+- _Bash_
+- _mcp__claude-artifacts__publish_files_
+- _Read_: <work>/c.png
+
+**Claude Code**
+
+The design is ready in the Autonoma style, with blue as Billdesk's accent: [Billdesk helpdesk app](private link). It uses figures from six of your sample bills.
+
+- **[Check and details](private link):** the case list, the bill image, the four bill checks, charges, taxes and a usage chart. Selecting a check highlights its figures on the bill.
+- **[Questions and reply](private link):** an answer with the figures behind it, and an editable reply in English or Urdu. Only the suggested questions work for now.
+- **[Add bills](private link):** upload, error messages and the button that makes the CSV files. This one is a picture only.
+
+My preview couldn't load the bill photos, so check that they show up and the highlights line up.
+
+**What I found in the bills**
+- **A real mismatch:** on LESCO_0008, charges plus taxes come to 1,910, but the current bill says 1,678.50. The 231.50 gap is exactly the fuel adjustment, which is printed on its own line. The app flags it for review.
+- **Private details still showing:** some bills have names and map coordinates on the meter photos, or part of an address. I covered the ones I found on the canvas copies, and the app must never output them.
+
+**Before you submit**
+- **Deadline:** the schedule says Wednesday 30 December, 11:59 PM PKT, but other parts of the guide say Sunday. Confirm it with the organisers.
+- **Repo:** a GitHub submission must be public, and the form I gave you defaults to private. A ZIP also works.
+
+**Questions for you**
+1. Are you happy with this design, or do you want changes before I build it?
+2. Which AI provider do you have a key for? I'd use Claude to read the bills and plain code for all the maths. Google's Gemini API has a free option. Don't paste the key here; I'll ask for it securely.
+
+## Me
+
+> Can we improve on the design? It looks like AI slop. Can it be like super clean? And also, like, can you tell me what's the requirement for this? Like what is the ask of what's expected?
+
+**Claude Code**
+
+You're right: there are too many boxes, pills, tints and patterns competing for attention. I'm stripping it back to one column of type, one black button, and colour only when something needs review.
+
+- _Bash_
+- _Read_: <work>/s1.png
+- _Read_: <work>/s2.png
+- _Read_: <work>/s3.png
+
+**Claude Code**
+
+Much calmer. Two small fixes, then I'll update the canvas.
+
+- _Bash_
+- _mcp__claude-artifacts__list_files_
+
+**Claude Code**
+
+Nobody has edited the canvas since my last update, so it's safe to replace.
+
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+I've redone the design: [Billdesk helpdesk app](private link). The cards, pills, tints and patterns are gone. It's now black text on white, with orange only when something needs attention.
+
+- **[Reply](private link):** the amount due comes first, then any problem in one sentence, then the question, answer and draft reply. The bill sits alongside.
+- **[Figures](private link):** the bill checks, charges, taxes, readings and usage, set out like a receipt.
+- **[Add bills](private link):** upload, a plain list of files, and the button that makes the CSV files.
+
+## What the challenge asks for
+
+Build an AI assistant for a helpdesk that gets photos of electricity bills from K-Electric, LESCO and IESCO. All three parts are required:
+
+1. **Read the bill:** turn each of the 10 test bills into structured data (dates, readings, charges, taxes, amounts). This goes in `level1.csv`, 10 rows.
+2. **Answer the customer:** answer the same 12 questions for every test bill, using only what's printed on it. This goes in `level2.csv`, 120 rows.
+3. **The app:** staff upload bills, see each one as a case, check that the numbers add up, ask questions and copy a draft reply.
+
+**What you submit:** a public GitHub repo or a ZIP containing:
+- both CSV files, made by your code and never edited by hand
+- the source code, with a README and `.env.example`
+- your AI chat history and prompts
+- a demo video of up to 3 minutes (optional)
+
+**How it's judged:** accuracy of the data, quality of the answers, the app, code quality, sensible use of AI, and whether someone else can run it. The guide says polish doesn't make up for wrong numbers, so accuracy should get most of our time.
+
+**Deadline:** the schedule says Wednesday 30 December, 11:59 PM PKT, but other parts of the guide say Sunday. Plan for Wednesday.
+
+## To start building
+1. Is this design good to build?
+2. Which AI provider do you have a key for: Claude, Gemini (has a free option) or OpenAI? Just the name; don't paste the key here.
+
+## Me
+
+> I'm not super impressed with the design. Can we do like 2-3 more variants? I need to make it like super useful to the user. Maybe if we can have like an easy way to digest information. Also, I think we can do like a toggle between the actual upload and the scan information, and also if like we can introduce charts if only it's useful, but right now I don't really like the design of this.
+
+**Claude Code**
+
+Fair. You want something staff can take in at a glance, so this round will be three genuinely different layouts. Each gets a switch between the original bill and the scanned information, and charts only where they answer a customer's question. I'll look at how strong real products handle this first.
+
+- _Skill_: dataviz
+- _ToolSearch_: select:mcp__Mobbin__search_screens
+- _Bash_
+- _mcp__Mobbin__search_screens_: invoice review screen with document preview beside extracted fields
+- _mcp__Mobbin__search_screens_: customer support inbox with ticket conversation and AI drafted reply
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Simple swap: taxes green, unpaid dues pink. That keeps the chart colours distinguishable for colour-blind staff on every bill. Now to look at all three.
+
+- _Bash_
+- _Read_: <work>/A1.png
+- _Read_: <work>/B1.png
+- _Read_: <work>/C1.png
+- _Read_: <work>/B2.png
+- _Read_: <work>/C2.png
+
+**Claude Code**
+
+All three hold up, on phone width too. I'm fixing two small things: the month labels crowd in A, and "Fuel adjustment" wraps in B and C.
+
+- _ToolSearch_: select:mcp__claude-artifacts__list_files
+- _Bash_
+- _Read_: <work>/A1.png
+- _Read_: <work>/A2.png
+- _Read_: <work>/C1.png
+- _mcp__claude-artifacts__list_files_
+- _Bash_
+- _Bash_
+- _Read_: <work>/A2.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+I've added three new clickable layouts to the [same canvas](private link). They use six of your sample bills, and each has a **Scanned info / Original bill** switch. The older designs are on the "Earlier" page.
+
+- **[A. One clear bill](private link):** every provider's bill is redrawn as the same easy-to-read page, with the reply beside it. This is best if staff mostly need to understand the bill.
+- **[B. Answers first](private link):** the bill becomes four answers: why it's this much, whether usage is unusual, what paying late costs, and whether the numbers add up. The first three have an **Add to reply** button that writes that answer into the draft.
+- **[C. Conversation](private link):** a support inbox. The customer's question is on top, then the answer, then your reply, with the bill on the right. I made up the customer messages.
+
+**I'd build B.** It's the quickest to take in, and clicking answers into a reply is the most useful part. I'd also borrow C's list, where each case shows what the customer asked.
+
+There are only three visuals, each answering a real question:
+- **What the bill is made of:** one bar. On one LESCO bill it shows straight away that 88% is old unpaid dues.
+- **Usage over 13 months:** compared with the same month last year and the average.
+- **Cost of paying late:** the amount due at each date.
+
+On the original bill, a box marks the figures that don't add up. I checked the layouts on desktop and for sideways scrolling at phone width. My preview can't load the uploaded bill photos, so please click **Original bill** once to confirm they show.
+
+To start building, I need two answers:
+1. Which one: A, B, C or a mix?
+2. Which AI provider do you have a key for: Claude, Gemini or OpenAI? Just the name; don't paste the key here.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> I dont like the sidebar and the toggle also no topbar
+
+**Claude Code**
+
+You're on A, so I'll refine that one. I'm reading "no topbar" as "it's missing one". The sidebar goes, a proper top bar takes its place, and the grey toggle becomes a small picture of the actual bill that you click to open.
+
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/n2.png
+- _Read_: <work>/n3.png
+- _Read_: <work>/n4.png
+- _mcp__claude-artifacts__get_artifact_
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+I've updated [A. One clear bill](private link):
+
+- **Sidebar removed:** the bill and the reply now get the full width.
+- **Top bar added:** it has Billdesk, the current bill, previous/next arrows and **Add bills**. Click the bill's name to see every case with its amount, due date and status.
+- **Toggle removed:** a small picture of the real bill now sits next to the amount. Click **See original bill** to open it, and **Back to scanned info** to return.
+- **English/Urdu toggle also removed:** it was the same style, so it's now a simple "Write in Urdu" link.
+
+I took "no topbar" to mean one was missing. If you meant you don't want one, tell me and I'll move those controls onto the page.
+
+I tried the new controls on desktop and checked the bill list at phone width. B and C haven't changed.
+
+If A is the one, tell me which AI provider you have a key for (Claude, Gemini or OpenAI) and I'll start building. Just the name, not the key.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> This feels cramped do a diff ui
+
+**Claude Code**
+
+A three-column timeline is wrong for that width. I'm swapping it for three full-width rows, with the date on the left and the amount on the right.
+
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/n5.png
+- _Read_: <work>/n4.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+The late payment section in [A](private link) is now three simple rows instead of the squeezed timeline. The date and surcharge are on the left, and the amount to pay is in larger text on the right.
+
+It now lines up with the usage chart beside it. Longer amounts like PKR 72,878 fit on one line, on phones too.
+
+Anything else to change? If not, tell me which AI provider you have a key for (Claude, Gemini or OpenAI), and I'll start building.
+
+## Me
+
+> Also the ways reply to customer is shown i dont like that
+
+**Claude Code**
+
+I agree: it reads like a form, and it shows the same answer twice. I'm cutting it down to two things: the question the customer asked, and the reply written out like a real message.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/n2.png
+- _Read_: <work>/n3.png
+- _Read_: <work>/n4.png
+
+**Claude Code**
+
+The new panel works, but "Write in Urdu" did nothing in my check. I need to find out whether that's a real bug before I update it.
+
+- _Bash_
+
+**Claude Code**
+
+Not a bug. It works with both mouse and keyboard at a normal window size; it only failed in my extra-tall test window.
+
+- _Read_: <work>/n5.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+I redid the reply panel in [A](private link). It now has just two parts:
+
+- **Customer asked:** their question is the heading. Click it to pick another common question or type your own, and the reply rewrites itself.
+- **Your reply:** it reads like a real message, with no box around it. You can still click into the text and edit it. **Copy reply** and **Write in Urdu** sit underneath.
+
+The grey question buttons, the search box and the second copy of the answer are gone.
+
+In this design, only the listed questions get real answers. The finished app will answer anything about the bill.
+
+If the direction feels right now, tell me which AI provider you have a key for (Claude, Gemini or OpenAI) and I'll start building.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> Can this be bullets or presented some other way also is faqs ui a good option
+
+**Claude Code**
+
+Yes to both. An FAQ suits this well: every question stays visible, and one click opens its answer, so nothing hides in a dropdown. Inside, the answer becomes a short line plus bullets, still editable and ready to copy.
+
+- _Bash_
+- _Bash_
+
+## Me
+
+> Should we do like a tab UI here so the information is very easy to scan and the user can go into each tab and see the relevant information? Right now it's very overwhelming for the user because there's too many numbers.
+
+**Claude Code**
+
+Yes, tabs are the right fix: the amount and due date stay on top, and only one topic shows at a time. I'll do it along with the FAQ change. First, the results of the FAQ check.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/n2.png
+- _Read_: <work>/n3.png
+- _Read_: <work>/n4.png
+
+**Claude Code**
+
+The structure works. Two fixes: the reply has its own scrollbar and should just grow to fit, and the Checks tab repeats the orange banner.
+
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/n3.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+Yes to all three: tabs, bullets and an FAQ. They're all in [A](private link) now.
+
+**Bill side: tabs**
+- The amount, due date and original bill stay on top. Below that, you see one topic at a time: **Charges, Usage, Paying late, Checks, Meter and dates**.
+- The full list of charges is hidden behind a **Show every line on the bill** button.
+- The long orange warning is now one short line. **See why** opens the Checks tab, which has the details.
+
+**Reply side: FAQ**
+- All the common questions are visible. Click one and its answer opens underneath, ready to copy.
+- Most answers are now one short sentence plus bullets, in English and Urdu. The fuel adjustment answer is only a sentence or two, so it has no bullets.
+- You can still edit any answer, and your edits stay if you open another question and come back.
+- There's a box at the bottom for any other question.
+
+**The two sides are linked:** open "What happens if I pay late?" and the bill switches to the Paying late tab, so staff see the numbers behind the answer.
+
+On phones, the tabs scroll sideways.
+
+Are you happy to build this one? If so, which AI provider do you have a key for: Claude, Gemini or OpenAI?
+
+## Me
+
+> Yeah, I'm not sure if he was using the autonomous styles because because the styles and the banners and the colors that he used, I don't really like that. And the one thing I don't like is like the way you shifted all the bills to the top bar. I don't really like that. How can we improve on that? Maybe bring the sidebar back. I'm not sure.
+
+**Claude Code**
+
+Fair on both. Before I restyle anything, I'll look at the real Autonoma site and how your own app uses it, so I'm not working from a loose idea of the style.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/au0.png
+- _Read_: <work>/au1.png
+- _Read_: <work>/au2.png
+- _Read_: <work>/au3.png
+- _Read_: <work>/au4.png
+- _Bash_
+
+## Me
+
+> Another thing, for each bill, can we have the relevant icon related to it? Like, let's say if it's an electricity bill, we have something that shows that in the sidebar, and also the organization too, somehow.
+
+- _Bash_
+- _ToolSearch_: select:mcp__claude-artifacts__upload_asset
+- _Read_: <work>/logos.png
+- _Bash_
+
+**Claude Code**
+
+The three logos crop cleanly. IESCO needs a sharper source, so I'm checking the better scans.
+
+- _Read_: <work>/logos2.png
+- _Bash_
+- _Bash_
+- _Read_: <work>/logos/sheet.png
+
+**Claude Code**
+
+Those came out crisp. Uploading them and wiring them in.
+
+- _mcp__claude-artifacts__upload_asset_
+- _Bash_
+
+## Me
+
+> Also, I think the logos you can find on the internet.
+
+- _Bash_
+
+**Claude Code**
+
+Search, tabs and phone width all pass. Now to see how it looks.
+
+- _Read_: <work>/n1.png
+- _Read_: <work>/n2.png
+- _Read_: <work>/n3.png
+- _Read_: <work>/n5.png
+- _Read_: <work>/n4.png
+- _Read_: <work>/n6.png
+- _Bash_
+- _Read_: <work>/n2.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+The names now wrap in the sidebar. Fixing that straight away.
+
+- _Bash_
+- _Read_: <work>/n2.png
+- _mcp__claude-artifacts__publish_files_
+
+**Claude Code**
+
+You were right, it wasn't really Autonoma. I'd been working from a loose idea of the style, so this time I opened their site and rebuilt [A](private link) to match the app screen they show there.
+
+**Style**
+- **Colours:** white and very light grey, with one blue accent and black buttons. The multicoloured bar is now simple blue bars, biggest charge first.
+- **Banner:** the orange one is gone. A small grey "1 to check" label on the Checks tab replaces it.
+- **Text and boxes:** headings are lighter, and thin lines replace most of the boxes.
+
+**Sidebar**
+- It's back, but slimmer. Bills are grouped into **Needs review** and **Ready**, with a search box on top.
+- Each bill shows its amount and due date.
+- The top bar now only shows which bill you're on and **See original bill**.
+
+**Icons**
+- Each bill has its provider's logo, with a small lightning bolt for electricity. The full company name and "Electricity bill" also appear above the amount.
+- **Logos:** I cut them from your sample bills, so they're the real ones and look sharp at this size. I didn't get them online because the providers' websites aren't on this session's allowed list. If you have official files, send them and I'll swap them in.
+
+My preview can't load uploaded images, so please check that the logos show up on your side. The **Add bills** screen still has the old style; I'll match it once you're happy with this one.
+
+Does this feel right? If so, which AI provider do you have a key for: Claude, Gemini or OpenAI?
+
+## Me
+
+> And this is an improvement for the customer's card. Can we drop the shadow that we have? I don't like the shadows on the answer cards also. For in the answers where it says electricity, fixed charges, taxes, can we improve on that? And also in the sidebar where we show the bills, can there be dividers in between? And can we also introduce a top bar if it's relevant? And I don't like the bill desk logo. Also, is there a landing page, and how does what's the initial screen for this?
+
+**Claude Code**
+
+All doable. The honest answer on the landing page: there isn't one yet. The design opens straight on a bill, and the old Add bills screen was the closest thing. I'll design a proper first screen now, along with the other changes.
+
+- _Bash_
+
+## Me
+
+> Also, I think should we also add the ability to add the API key in the UI as well, instead of just being available in the code base? What do you think of that?
+
+## Me
+
+> The end goal is to not look like every other submission. We need to stand out in this.
+
+- _Bash_
+- _Bash_
+
+## Me
+
+> Also in the sidebar, it was really hard to distinguish between like the needs review and ready.
+
+**Claude Code**
+
+Agreed, they were just two small grey labels. Each group will get its own icon and a proper heading, and bills needing review will say so on the row itself.
+
+- _Bash_
+
+**Claude Code**
+
+First screen passes. The bill screen drops out of my check after the fourth bill, and I want to know whether that's the design or the test images I'm injecting.
+
+- _Bash_
+
+**Claude Code**
+
+The design is stable: 24 bill switches and 120 tab clicks with no problem. It was only the heavy test images. Now the visuals.
+
+- _Bash_
+- _Read_: <work>/n1.png
+- _Read_: <work>/cs.png
+- _Read_: <work>/ps.png
+- _Read_: <work>/ms.png
+- _Read_: <work>/n3.png
+- _Bash_
+- _Read_: <work>/mk.png
+
+**Claude Code**
+
+The cut-outs from the bill show the wrong rows. The marked positions are right, but the frame's border pushes each picture up. I'll fix that along with the crowded phone header.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/cs.png
+- _Read_: <work>/ms.png
+- _mcp__claude-artifacts__get_artifact_
+
+## Me
+
+> (screenshot)
+
+**Claude Code**
+
+You've circled the charges list, so I'll rework only that. First I'm checking how far the stopped step got and how that section is built.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/q0.png
+- _Read_: <work>/qs.png
+- _SendUserFile_
+
+**Claude Code**
+
+I've redesigned the part you circled. The picture above shows it; **it's not on the canvas yet**.
+
+- **One bar instead of five:** it splits the bill into electricity (938.50) and everything added on top (971.50), so you can see that about half the bill isn't electricity.
+- **Each extra charge is explained:** for example, "Fixed charges: set by the connection, not by units used".
+- **Bills with unpaid dues split differently:** they show this month against what was unpaid from before. On the August LESCO bill, 88% is old dues.
+
+I checked it on all six bills and at phone width.
+
+**API key in the app:** yes, I think we should. Judges could try it without touching any code. The design now has a **Connect AI** button where you pick a provider and paste a key. In the real app, the key should be forgotten when you close it and never saved to a file. We'd still support `.env`, because the challenge asks for a `.env.example`.
+
+**Standing out:** I'd focus on showing proof. Each check would show the matching strip cut from the real bill photo, so the agent can see where the number came from. I expect many entries will just show a table and a chat box.
+
+You stopped me while I was fixing those strips, which were showing the wrong rows, and tidying the phone header. Those edits are saved, but I haven't checked them. The first screen, top bar, sidebar changes and shadow-free answer card are also built but not on the canvas.
+
+Want me to finish checking those fixes and then update your Billdesk canvas with everything?
+
+## Me
+
+> I was thinking of like adding icons if that is a possibility.
+
+**Claude Code**
+
+Yes, icons will make that list quicker to scan. I'll add one per charge, in a single plain line style.
+
+- _Bash_
+- _Read_: <work>/q0.png
+- _Read_: <work>/qs.png
+- _SendUserFile_
+
+## Me
+
+> Also, I feel like we can reduce the number of icons like buttons here, not icons.
+
+**Claude Code**
+
+Agreed: three buttons is too many for one card. I'll keep **Copy reply** as the only button. You'll click the reply itself to edit it, and Urdu becomes a small text link.
+
+- _Bash_
+
+**Claude Code**
+
+Editing works by mouse and by keyboard. Then the test window froze, as it did earlier with the large test photos, so I'm rerunning Copy, Urdu and phone width without them.
+
+- _Bash_
+- _Read_: <work>/r0.png
+
+**Claude Code**
+
+It froze again without the photos, so I was wrong to blame them. Something in the design or my test is causing it. I'm looking at the frozen state and trying each step separately.
+
+- _Read_: <work>/r1.png
+- _Bash_
+
+**Claude Code**
+
+Found it, and nothing actually froze. My test pressed Escape, which is the canvas's own shortcut for leaving the full-screen view. Copy, Urdu and editing all work, on phone width too.
+
+- _SendUserFile_
+
+**Claude Code**
+
+Both changes are in the picture above. They're not on your canvas yet.
+
+- **Icons:** each charge now has its own: a plug for fixed charges, a receipt for taxes, a flame for the fuel adjustment and a plus for other charges. On bills where electricity is in the list, it gets a lightning bolt. They're all the same plain grey, so they don't add more colour.
+- **Fewer buttons:** **Copy reply** is now the only button under the answer.
+    - **Editing:** click the reply itself and type. A small hint next to the button says so.
+    - **Urdu:** this is now a small text link on the right, and it switches to "English" when the reply is in Urdu.
+
+I tested copying, editing and the Urdu link on desktop, and they work at phone width too. On the canvas, pressing Escape closes the full-screen preview; that's the canvas's own shortcut, not part of the app.
+
+Your canvas still shows the older version. It doesn't have the first screen, top bar, clearer **Needs review** and **Ready** groups, **Connect AI** or today's changes. Before adding them, I'd check the two fixes that were interrupted: the bill photo strips and the phone header.
+
+Want me to check those two fixes and then update your Billdesk canvas with everything?
+
+## Me
+
+> Can we also bring back like the line that you created where it showed the division of like the contributing factors of the total amount? We can adjust that somewhere, and then when the user happens onto it, it can see what are the contributing factors.
+
+**Claude Code**
+
+Yes. I'll make the existing bar show every part of the bill, so you don't get a second chart. Hovering over a part will show what it is, its amount and its share, and highlight the matching row below. It'll use shades of the one blue, not the old mix of colours.
+
+- _Bash_
+
+**Claude Code**
+
+The labels near the edges run over the side. I'll slide each one according to its position, so it can never go past the bar.
+
+- _Bash_
+- _Read_: <work>/s0.png
+- _Read_: <work>/ss.png
+
+**Claude Code**
+
+It works, but the label covers the big figures above the bar. I'll put it below the bar instead.
+
+- _Bash_
+- _Read_: <work>/s0.png
+- _SendUserFile_
+
+**Claude Code**
+
+The breakdown line is back, and it sits right under the two big amounts. The picture above shows it with the mouse over "Fixed charges".
+
+- **Every part of the total has its own piece:** the longer the piece, the bigger the share.
+- **Hovering tells you what it is:** you see the name, the amount and its share of the bill, like "Fixed charges, PKR 400, 21% of the bill". The other pieces fade and the matching row below lights up. It works the other way too: hover over a row and its piece of the line stands out.
+- **Colours:** it uses shades of the same blue, and each icon matches its piece, so you can tell them apart without hovering. Unpaid dues are grey.
+
+I checked every piece on all six bills. It also works with a tap on a phone and with the keyboard.
+
+This is still only in the pictures, and your canvas has the older version. Before updating it, I'd finish checking the bill photo strips in the Checks tab. The phone header looks fine now.
+
+Want me to check those strips and then update your Billdesk canvas with everything?
+
+## Me
+
+> Can we use different colors for each of the strip parts?
+
+**Claude Code**
+
+Yes. Each type of charge will get its own fixed colour, so taxes look the same on every bill. I'll check that the colours stay distinct for colour-blind people too.
+
+- _Bash_
+
+**Claude Code**
+
+The first set passes with the labels and icons we already have. I'll use it on the bar, with soft tints behind the icons so the page stays calm.
+
+- _Bash_
+- _Read_: <work>/t0.png
+- _Read_: <work>/s4.png
+- _SendUserFile_
+
+## Me
+
+> And these action buttons are kind of confusing. Also for the Urdu font, can we use like a custom font, please?
+
+- _Bash_
+- _Read_: <work>/uf/t.png
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/us.png
+
+## Me
+
+> Can we simplify like the row item for the bills
+
+**Claude Code**
+
+The reply card is clear now. For the bill rows, I'll keep only what tells one bill from another, plus the due date, because the challenge requires it in the list.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/u0.png
+- _Read_: <work>/u1.png
+
+**Claude Code**
+
+One small thing: the logos show a white square on the grey selected row. I'll fix that and take the final pictures.
+
+- _Bash_
+- _Read_: <work>/uz.png
+- _SendUserFile_
+
+**Claude Code**
+
+All of this is in the two pictures above. None of it is on your canvas yet.
+
+**Reply buttons**
+- **Language:** English and اردو are now two tabs at the top of the reply.
+- **Edit:** it sits at the top right and changes to **Done** while you type.
+- **Copy reply:** this is one full-width button at the bottom.
+- Your edits are kept separately for each language.
+
+**Urdu font:** I compared three and picked **Gulzar**. It's in the flowing Nastaliq style used in Urdu newspapers, and it's tidier than the old one. Month names inside Urdu replies are still in English, like "April 2026"; I can translate those too.
+
+**Bill rows:** each row now has just the logo, provider and month, due date and amount.
+- I removed the year, the logo box and "1 to check", since the **Needs review** heading already says that.
+- I also took out the small lightning bolt you'd asked for, because every bill here is electricity. It's still on the open bill, and I can put it back in the rows if you want it.
+- The due date stays because the challenge requires it in the list.
+
+**Bar colours:** each charge has its own colour, and it stays the same on every bill. The icons below match. The colours passed a colour-blindness check, helped by the labels and icons.
+
+Before I update the canvas, I still need to check the bill photo strips in the **Checks** tab.
+
+Want me to check those strips and then update your Billdesk canvas with everything?
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> Yeah, I don't like these icons. Can we do like custom icons?
+
+**Claude Code**
+
+Yes. I'll draw a small set just for this app: solid two-tone pictures of real things, like a meter, a light bulb and an oil barrel. No line icons in tinted boxes.
+
+- _Bash_
+- _Read_: <work>/ic.png
+
+## Me
+
+> Also, I don't like the C original. How can we improve on that?
+
+**Claude Code**
+
+The icon set works; only the meter's needle needs a fix. For the original bill, I'll replace the button with a small picture of the bill itself: it shows what you'll get, and you click it to open.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/v0.png
+- _Read_: <work>/vs.png
+
+## Me
+
+> I think we can drop the icons altogether.
+
+**Claude Code**
+
+Dropping them. I'll leave only a small colour dot by each name, so you can still match it to the bar. I'll also centre "View bill" under the picture.
+
+- _Bash_
+- _Read_: <work>/v0.png
+- _SendUserFile_
+
+**Claude Code**
+
+Both changes are in the pictures above. They're not on your canvas yet.
+
+- **Icons:** I drew a custom set first, but they're gone now, as you asked. Each charge has just a small colour dot so you can match it to the bar.
+- **Original bill:** the button is now a small picture of the actual bill, labelled "View bill". You can see at a glance which bill you're on, and clicking it opens the full one.
+- **Inside the full bill:** the two buttons at the top are now plain text links, **Back to details** and **Zoom in**.
+
+I tested opening the bill, zooming and going back, and the page fits at phone width.
+
+Your canvas is now quite far behind these pictures. The one thing left to check before I update it is the bill photo strips in the **Checks** tab.
+
+Want me to check those strips and then update your Billdesk canvas with everything?
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> How can we make the view bell very subtle?
+
+**Claude Code**
+
+The simplest way is to drop the box and picture and make it a quiet grey link on the due date line.
+
+- _Bash_
+- _Read_: <work>/v0.png
+- _Read_: <work>/v2.png
+- _SendUserFile_
+
+**Claude Code**
+
+"View bill" is now a small grey link right after the due date. The box and the bill picture are gone. It gets darker when you hover over it, and it opens the full bill just as before.
+
+The top of the page is much calmer now, on phones too, where the provider's name fits on one line again.
+
+This isn't on your canvas yet. I still need to check the bill photo strips in the **Checks** tab first.
+
+Want me to check those strips and then update your Billdesk canvas with everything?
+
+## Me
+
+> I think the view bill can go next to where it says Lahore Electric Supply Company, like in the top right of that section. And also when the user clicks on that, we open it in like a side panel view. I think that makes more sense. Or we can open it where it in the area where it says what did the customer ask, so the user can cross-reference the information from the bill with what we scanned.
+
+**Claude Code**
+
+That's the better idea. With the bill on the right in place of the questions, the details stay visible beside it. I'll also have the bill highlight whichever part you're looking at on the left, so cross-checking is quick.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/rw.png
+
+**Claude Code**
+
+I can now point at the exact line on every bill. Next I'm building the side panel.
+
+- _Bash_
+
+## Me
+
+> Also, the final thing, what parts of the UI should be collapsible? So if the user just wants to see like the main panel, like should he be able to, like should the sidebar be collapsible, or should the right panel, the customer panel should also be collapsible, all these nuances.
+
+- _Bash_
+- _Read_: <work>/w1.png
+- _Read_: <work>/wm.png
+
+**Claude Code**
+
+The cross-check works well: hovering "Fixed charges" outlines exactly that line on the bill. Next, the folding panels.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/xs.png
+- _Read_: <work>/x4.png
+- _Bash_
+- _Read_: <work>/y0.png
+- _Read_: <work>/y1.png
+- _SendUserFile_
+
+**Claude Code**
+
+Both ideas are built and shown in the three pictures above. They're not on your canvas yet.
+
+**Original bill**
+- **View bill** is now at the top right, level with the company name.
+- It opens the bill on the right, in place of "What did the customer ask?", so you can compare it with the scanned details.
+- The bill outlines whatever you're looking at. On **Charges**, every line we used is marked. Hover over "Fixed charges" and only that line on the bill stays outlined.
+- The bill stays open when you switch to another one. **Hide bill** or the ✕ closes it.
+
+**What should fold away**
+
+| Part | Folds? | Why |
+|---|---|---|
+| Bill list | Yes, to a thin strip of logos | You can still switch bills. The button is next to the Billdesk name. |
+| Right panel | Yes, closes fully | A **Reply to customer** link brings it back. |
+| Middle panel | No | It's the main content. With the right panel closed, it widens and centres. |
+| Top bar | No | Search and **Add bills** should always be within reach. |
+
+On phones, the bill list stays behind the **All bills** button, and the original bill opens over the whole screen.
+
+In the thin strip, two bills from the same company look identical until you hover over them. That's fine for a handful of bills, so I'd keep the full list open by default.
+
+I tested opening, closing and switching for both sides. I still need to check the small bill photo strips in the **Checks** tab. The side panel now does much the same job, so I'd remove them to keep that tab clean.
+
+Want me to remove those strips and then update your Billdesk canvas with everything?
+
+## Me
+
+> For the original bin, when it's open, it feels like the mid area becomes like there is less space. Can we fix that, or is it just in the screenshot?
+
+**Claude Code**
+
+It's real, not just the screenshot: at this window size the middle drops from about 560 to 455 pixels wide. I'll fix it by shrinking the bill list to its logo strip while the bill is open, then restoring it when the bill closes.
+
+- _Bash_
+- _Read_: <work>/z0.png
+- _SendUserFile_
+
+**Claude Code**
+
+It was a real problem, and it's fixed. The picture above shows the new layout, though it's not on your canvas yet.
+
+- **More room:** when you open the bill, the bill list shrinks to its logo strip by itself. The middle is now 597 pixels wide instead of about 455, which is slightly wider than when the bill is closed (561).
+- **Even split:** the details and the bill now share the space equally, so all five tabs fit again. The bill is a little bigger too.
+- **It goes back by itself:** closing the bill brings the full list back. If you had already shrunk the list yourself, it stays shrunk.
+
+You can still open the full list while the bill is showing, but the middle gets tight again at this window size. On a wider 1440 screen, the middle gets 677 pixels with the bill open.
+
+Want me to remove the small photo strips from the **Checks** tab, since the side panel now does that job, and then update your Billdesk canvas with everything?
+
+## Me
+
+> Also, I think we should have things like we should look at the due date and tell like it's due in due date or it's overdue, and what the user would pay now, like in a very subtle manner, in somewhere in UI.
+
+**Claude Code**
+
+Good idea, and it's useful on a call. I'll compare the due date with today's date in Pakistan and use the bill's own late amounts to work out what's payable now.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/ds.png
+
+## Me
+
+> see what other useful things like this we can add to enhance the user experience.
+
+**Claude Code**
+
+The date logic is right on either side of each deadline, including midnight Pakistan time. One last look at the **Paying late** tab before I send it.
+
+- _Bash_
+- _Read_: <work>/d1.png
+- _SendUserFile_
+
+**Claude Code**
+
+The due date now tells you where the bill stands; both views are in the pictures above. It's not on your canvas yet.
+
+- **Before the due date:** it reads "Due 29 Apr 2026, in 5 days", then "tomorrow" or "today".
+- **After it:** a small line says "Overdue by 7 months, PKR 2,051 to pay now". Only the overdue part is coloured.
+- **Paying late tab:** the amount that counts today is marked "Applies today". There's also a reminder that Billdesk can't see payments.
+
+The amounts come straight from the bill. All your sample bills are old, so they all show as overdue today.
+
+**What else I'd add, most useful first**
+1. **The rest of the challenge's questions.** Billdesk needs to answer 12, and the design only has 6. Still missing are ones like "Did I pay every bill?" and "What might next month be?". This one is a must.
+2. **"Please confirm" on unclear readings.** If a number is hard to read, show that piece of the photo beside it so the agent can confirm or fix it. I think this would make you stand out most, because wrong readings are the biggest risk.
+3. **A one-line "what changed".** For example: "14 fewer units than last April".
+4. **Missed payments.** Use the bill's payment history to point out months that show no payment.
+5. **Unusual months.** Mark them on the usage chart. This is one of the challenge's optional extras.
+6. **Send on WhatsApp.** Open the reply there, ready to send.
+
+I'd do 1 to 4 now and leave 5 and 6 until the app works.
+
+Want me to add 1 to 4, remove the photo strips from the **Checks** tab, and update your Billdesk canvas with everything?
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> And can we emphasize the overdue and the pay amount now? It's hard, it's easier to miss that information right now.
+
+**Claude Code**
+
+Yes. When a bill is overdue, the amount to pay now should be the big number, not a small line underneath. The original amount will move to the side, smaller.
+
+- _Bash_
+- _Read_: <work>/e0.png
+- _Read_: <work>/es.png
+- _SendUserFile_
+
+**Claude Code**
+
+The amount to pay now is now the biggest number on the page, as in the picture above. It's not on your canvas yet.
+
+- **Overdue bills:** "To pay now, PKR 2,051" comes first, with **Overdue by 7 months** in bold right below it. It uses the same orange mark as **Needs review**.
+- **The original amount:** PKR 1,910 "if paid by 29 Apr 2026" sits smaller on the right. That's still the total the charges below add up to.
+- **Bills not due yet:** these stay calm, with one big amount and "Due 29 Apr 2026, in 5 days".
+
+I checked it with the original bill open and on a phone, where the original amount moves underneath.
+
+The bill list on the left still shows the original amounts, so LESCO April says 1,910 there. I left that because the challenge asks for the payable amount and due date in the list.
+
+Still waiting on your go-ahead are the four additions from my last message: the 6 missing questions, "please confirm" on unclear readings, the "what changed" line and missed payments.
+
+Want me to add those four, remove the photo strips from the **Checks** tab, and update your Billdesk canvas with everything?
+
+## Me
+
+> yes, add those four and update the canvas
+
+**Claude Code**
+
+On it: the four additions, the strips removed, then your canvas. First I'm looking at how the answers are built and what payment history the six bills print.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/h_LESCO_0008.png
+- _Read_: <work>/h_KESC_0008.png
+- _Read_: <work>/h_IESCO_0004.png
+- _Read_: <work>/h_IESCO_0002.png
+- _Read_: <work>/h_LESCO_0006.png
+- _mcp__claude-artifacts__get_artifact_
+
+**Claude Code**
+
+The bills print real payment histories, which makes this better than I'd planned: one of them shows five unpaid months. A few last details to read before building.
+
+- _Bash_
+- _Read_: <work>/k.png
+
+## Me
+
+> Also tell me, with all these improvements that I made, is it still aligned with the initial proposed like the requirements that we initially got?
+
+**Claude Code**
+
+I'll check the design against the original brief as well and answer that at the end. Now building the four additions.
+
+- _Bash_
+- _ToolSearch_: select:mcp__claude-artifacts__list_files,mcp__claude-artifacts__read_file
+- _Bash_
+- _Bash_
+- _Read_: <work>/ap.png
+- _Read_: <work>/s1.png
+- _Read_: <work>/s2.png
+- _Read_: <work>/g0.png
+- _mcp__claude-artifacts__list_files_
+- _mcp__claude-artifacts__read_file_
+- _Bash_
+- _Read_: <work>/s1.png
+- _Read_: <work>/s2.png
+
+**Claude Code**
+
+All working: a wrong number can't be confirmed, and the right one clears the flag. Updating your canvas now, with one last look at the 12-month payment row and the first screen on a phone.
+
+- _mcp__claude-artifacts__publish_files_
+- _Bash_
+- _Read_: <work>/s3.png
+
+**Claude Code**
+
+Your canvas is updated. Before I answer your requirements question, I'm checking the design for the parts I'm not sure are covered.
+
+- _Bash_
+
+**Claude Code**
+
+Yes, the design still fits the original brief, but it's missing three things. The four additions are done too, and your canvas is updated: [Billdesk design](private link).
+
+**Against the brief**
+
+| What they asked for | In the design? |
+|---|---|
+| Upload one or more bills and see the photo | Yes |
+| Bill list with company, month, amount, due date and status | Yes |
+| All the scanned details | Yes |
+| The four checks, without blaming the company | Yes |
+| Their 12 questions | Yes, plus "Why is my bill this much?" |
+| A reply you can edit and copy | Yes |
+| Urdu replies and phone layout (optional extras) | Yes |
+| **Button to create the two results files** | **Missing** |
+| **Clear messages for an unreadable photo, missing key or AI error** | **Missing** |
+| **Solar bills and bills in credit** | **Missing** |
+
+These are gaps we never designed, not things your changes removed. The app itself isn't built yet, and how accurately it reads the bills matters more than the design.
+
+**What's new**
+- **Questions:** the other seven are behind "Show 7 more questions". Estimates are labelled as estimates.
+- **Please confirm:** two bills now ask about one unclear number. If the number doesn't add up with the rest of the bill, it can't be confirmed.
+- **What changed:** for example, "14 fewer units than April last year, but PKR 712 more to pay".
+- **Missed payments:** "Paying late" is now **Payments**, with a tick or cross for each month. One bill shows no payment for 5 of the last 12 months.
+- **Checks:** the photo strips are gone.
+
+The two bills with an unclear number still sit under **Ready**, because the brief only allows "Needs review" for failed checks or a missing due date or amount. Their **Checks** tab says "1 to check" instead.
+
+I tested the bill screen on desktop and phone, but haven't rechecked the first screen on a phone.
+
+Want me to design the three missing parts next and add them to the canvas?
+
+## Me
+
+> yes, design the three missing parts and update the canvas
+
+**Claude Code**
+
+Starting with the solar and in-credit sample bills, since their real numbers decide that part, and with how the first screen is put together.
+
+- _Bash_
+- _Read_: <work>/n_LESCO_0005.png
+- _Read_: <work>/n_KESC_0004.png
+
+**Claude Code**
+
+I'll use LESCO July 2026: it's a solar bill and in credit by PKR 54,770, so one real bill covers both cases. Reading the full logic, and zooming into the history rows where the minus signs matter.
+
+- _Bash_
+- _Read_: <work>/z.png
+- _ToolSearch_: select:mcp__claude-artifacts__upload_asset
+
+**Claude Code**
+
+The history has both plus and minus months: positive means more used than sent back. Now the logic itself.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/mk.png
+- _mcp__claude-artifacts__upload_asset_
+- _Bash_
+
+**Claude Code**
+
+Now building: the solar and in-credit bill, the error messages, and the results files screen.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+My insert landed in the wrong spot of the build script. Restoring and placing it properly.
+
+- _Bash_
+
+**Claude Code**
+
+All 13 answers are right for the solar bill, and the error flows work. (The "MISSING" lines are only the hidden confirm box, which this bill doesn't use.) Now looking at everything.
+
+- _Bash_
+- _Read_: <work>/h0.png
+- _Read_: <work>/t1.png
+- _Read_: <work>/h5.png
+- _Read_: <work>/t2.png
+- _Read_: <work>/t3.png
+
+**Claude Code**
+
+Everything reads well. One small fix: rows with longer messages are cramped on a phone. Fixing that and updating your canvas.
+
+- _Bash_
+- _mcp__claude-artifacts__get_artifact_
+- _Read_: <work>/i9.png
+- _mcp__claude-artifacts__publish_files_
+- _SendUserFile_
+
+**Claude Code**
+
+All three missing parts are designed and on your canvas, so the design now covers everything in the brief: [Billdesk design](private link).
+
+**1. Results files**
+- **Make results files** is on the first screen. You choose the folder, watch the progress, then download `level1.csv` and `level2.csv`.
+- It also tells you if a reading needs confirming before you submit.
+- Download doesn't save anything yet, because this is only the design.
+
+**2. Clear messages when something goes wrong**
+- **Blurry photo:** says how to retake it, with a **New photo** button.
+- **AI didn't answer:** says the photo is fine, with a **Try again** button.
+- **No key yet:** your bills stay there while you connect the AI.
+- **Wrong key or wrong file type:** says what to fix. Type "wrong" as the key to see that message.
+
+**3. Solar bills and bills in credit**
+- I added a real sample, **LESCO July**, which is both. It shows "In credit, PKR 54,770" and "Nothing to pay".
+- Its usage chart shows the months they used more than they sent back, and the months they sent back more.
+- All 13 questions have answers that fit a solar bill. For "What if I use the same as last month?", it says the bill doesn't give enough to estimate.
+
+**One thing to know:** that bill doesn't label its four meter readings. I took the first two as units used and the last two as units sent back, and the **Meter** tab says so.
+
+I tested the new parts on desktop and checked the main screens on a phone.
+
+The design is ready to build. To start, I need two things from you:
+1. **The new repo:** create it on GitHub and send me the name. It has to be public by the time you submit.
+2. **Your AI provider:** do you have a key for Claude, Gemini or OpenAI? Just tell me which one, and don't paste the key here.
+
+## Me
+
+> Is everything built out, or do we need anything else?
+
+**Claude Code**
+
+No, only the design is finished. The app itself isn't built, and there's nothing you could submit yet.
+
+**What's left, in order**
+1. **Bill reading:** the AI reads each photo and pulls out the numbers. This gets the most time, because it decides how accurate your results are.
+2. **Checks and answers:** plain code for the four checks and the 12 questions, so the maths doesn't depend on the AI.
+3. **The real app:** turn the design into working screens.
+4. **Results files:** run the 10 test bills to make `level1.csv` and `level2.csv`, then compare them with the photos by eye.
+5. **Submission pack:** the README, the AI chat history with no keys or private details in it, and a demo video of up to 3 minutes. The video is optional, but I'd do it because it helps you stand out.
+
+The design doesn't need anything else before we start.
+
+**What I need from you**
+- **A new GitHub repo:** `billdesk` would work as the name. It can start private, but must be public when you submit.
+- **Which AI key you have:** Claude, Gemini or OpenAI. Just the name, not the key.
+- **The deadline:** the guide says Wednesday 30 December, 11:59 PM in one place and Sunday in another. Please check the portal. If it's Wednesday, we have about two days.
+
+I can start the checks and answers now, while you set up the repo. They don't need a key, and I'd move the code into the repo once it exists.
+
+Want me to start on those now?
+
+## Me
+
+> For the AI key, can we support all three of them? And let's start working on this. Also, I'll create the build repo, but you can start working on this.
+
+**Claude Code**
+
+Yes, all three: you'll pick Claude, Gemini or OpenAI in **Connect AI**, and the rest works the same whichever you use. Starting now. First, the exact rules and blank files, so the code matches them.
+
+- _Bash_
+- _mcp__claude-code-remote__list_repos_: bill
+- _Skill_: claude-api
+- _Bash_
+- _Bash_
+- _Bash_
+
+## Me
+
+> Also we when you create the repo, use the listening short skill that we have. Listening short skill that we have to screenshot preview images for this.
+
+**Claude Code**
+
+That sounds like a "listing shots" skill for the preview images. I don't see one by that name in this session, so I'm searching for it, and checking the OpenAI and Gemini libraries at the same time.
+
+- _mcp__claude-code-remote__list_repos_
+- _Bash_
+
+**Claude Code**
+
+Found it: it's your **`listing-shot`** skill, kept in `keytrail-plugins`. I'll fetch it now for the preview images and carry on with the app.
+
+- _mcp__claude-code-remote__add_repo_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Skill found, and I have everything I need from the design. Before I write the reading rules, I'm going through the bills I haven't hand-read yet. Those values will be my test of the app's accuracy.
+
+- _Bash_
+- _Read_: <work>/samples/test/bills/LESCO_0001.png
+- _Read_: <work>/samples/test/bills/LESCO_0002.png
+- _Read_: <work>/samples/test/bills/IESCO_0003.png
+- _Read_: <work>/samples/test/bills/IESCO_0005.png
+- _Read_: <work>/samples/test/bills/KESC_0002.png
+- _Read_: <work>/samples/test/bills/KESC_0005.png
+- _Read_: <work>/samples/test/bills/KESC_0006.png
+- _Read_: <work>/samples/test/bills/LESCO_0008.png
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The shared logic is written. Next I'm checking it against all 15 bills.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/samples/test/bills/KESC_0003.png
+- _Read_: <work>/samples/test/bills/IESCO_0002.jpg
+- _Bash_
+- _Bash_
+- _Read_: <work>/samples/train/bills/LESCO_0005.png
+- _Read_: <work>/samples/train/bills/KESC_0004.png
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The answers read well, and every check comes out right, including LESCO_0008, the one bill that really doesn't add up. I'll fix a few wordings, then write the AI part for Claude, Gemini and OpenAI.
+
+- _Bash_
+- _mcp__claude-code-remote__get_environment_
+- _mcp__claude-code-remote__list_repos_: billdesk
+
+**Claude Code**
+
+No key is available here and the repo doesn't exist yet, so I'm carrying on with the server, the folder command and the "show it on the bill" highlighting.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Highlighting works offline on most bills, but not on LESCO's older boxed layout. Trying a few reading modes on those.
+
+- _Bash_
+
+## Me
+
+> In the UI, where we ask the user for the API keys, also give all the options for Claude, like all the options that we have, and also give them options to pick the model, and also use the Claude, OpenAI and Gemini icons. You should be able to find those icons in the key trail or CSV diff repo.
+
+**Claude Code**
+
+Will do: service picker with the real logos, plus a model choice for each. Looking for the logos in your repos and checking which models each service offers.
+
+- _Bash_
+- _Bash_
+- _mcp__claude-code-remote__list_repos_
+- _Read_: <work>
+
+**Claude Code**
+
+Wiping the table lines fixes LESCO_0008. Photos get worse, so I'll only do it for clean scans. Now the logos: the public plugins repo has none, so I'm checking this repo and your `diff-csv` repo.
+
+- _mcp__claude-code-remote__add_repo_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Found them in `diff-csv`: logos plus a model list. Checking how you did it there.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Found the Claude and Gemini marks there. I'll take OpenAI's from the same icon set. Next I'm wiring up the model choice.
+
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The open points are settled, so I'm doing the backend part: model lists for each service, keys kept in memory per service, and the line-wiping fix. I'm also pulling up the pieces the UI needs.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The backend comes first: model lists for each service, keys kept in memory per service, highlight fixes, and fonts and logos served locally.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Highlights now work on the clean scan and still work on photos. On to the UI.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The hooks file has an `.mjs` extension with no content type set. Adding it.
+
+- _Bash_
+- _Read_: <work>/shots/2key.png
+- _Read_: <work>/shots/3bill.png
+- _Bash_
+
+**Claude Code**
+
+Looks right. Two small fixes needed: the model menu's font, and spacing when a question wraps. Checking the other tabs.
+
+- _Read_: <work>/shots/tabs.png
+- _Bash_
+
+**Claude Code**
+
+All five tabs work. Next I'm writing the tests, plus a stand-in AI server kept outside the repo. It lets me run the real SDK code, uploads, errors and CSV making end to end without a key.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+All 23 tests pass, and all three SDKs work against the stand-in server. Now the full flow, by command line and in the browser.
+
+- _Bash_
+
+**Claude Code**
+
+The command line works end to end. The browser run stopped partway, so I'm looking at why.
+
+- _Bash_
+- _Read_: <work>/shots/g1.png
+
+**Claude Code**
+
+The app is fine here. My script clicked the wrong "Connect" button. Fixing the script and rerunning.
+
+- _Bash_
+- _Read_: <work>/shots/g1.png
+- _Read_: <work>/shots/g2.png
+- _Bash_
+- _Bash_
+- _Read_: <work>/shots/g4.png
+- _Read_: <work>/shots/23running.png
+- _Bash_
+- _Read_: <work>/shots/g3.png
+- _Read_: <work>/shots/g5.png
+
+**Claude Code**
+
+Browser and command line produce identical files. One thing is still off: highlights haven't appeared on uploaded bills. Checking whether they're slow or broken.
+
+- _Bash_
+- _Read_: <work>/shots/g6.png
+- _Bash_
+- _Read_: <work>/shots/42.png
+- _Bash_
+
+**Claude Code**
+
+That crop is exactly what a person needs to settle a doubtful digit. Now the preview images with your `listing-shot` skill, using the real app with made-up bills.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/shots/g7.png
+
+**Claude Code**
+
+The real-app captures work. Now composing the four preview images.
+
+## Me
+
+> also keep note that only the center area should scroll
+
+**Claude Code**
+
+Got it: the top bar, sidebar and right panel stay put, and only the middle scrolls. I'll fix that before I take the final pictures.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Read_: <work>/shots/g8.png
+
+**Claude Code**
+
+Nothing changed in the browser, so the server may still be serving the old stylesheet. Checking.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+A wrapper sits between the two, so the height isn't passed down. One line fixes it.
+
+- _Bash_
+- _Read_: <work>/shots/g8.png
+
+**Claude Code**
+
+The wide layout is right. At tablet width the page can still move, because a hidden label escapes the scroll area. I'll fix that and compose the pictures.
+
+- _Bash_
+- _Read_: <work>/shots/g9.png
+- _Bash_
+- _Read_: <work>/shots/g9.png
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+Preview images are done. Next: the README, licences and the AI history export.
+
+- _Bash_
+- _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The README steps work from a clean copy. Committing locally and checking whether your repo exists yet.
+
+- _Bash_
+- _mcp__claude-code-remote__list_repos_: bill
+- _SendUserFile_
