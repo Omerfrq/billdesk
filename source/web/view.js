@@ -97,7 +97,7 @@ export function usageView(bill) {
 
 const whole = (n) => num(Math.round(n)).replace('-', '−');
 export function paymentsView(bill) {
-  const cells = bill.payments.map((r) => ({ year: r.month.slice(0, 4), name: monthName(r.month).split(' ')[0], state: paymentState(r), billed: whole(r.billed), paid: r.paid === null ? '–' : whole(r.paid) }));
+  const cells = bill.payments.map((r) => ({ month: r.month, year: r.month.slice(0, 4), name: monthName(r.month).split(' ')[0], state: paymentState(r), billed: whole(r.billed), paid: r.paid === null ? '–' : whole(r.paid) }));
   const count = (s) => cells.filter((c) => c.state === s).length, none = count('none'), part = count('part'), n = cells.length;
   if (!n) return { cells, head: 'No past payments on this bill', note: 'The bill doesn’t print a payment history.' };
   if (count('credit') === n) return { cells, head: `All of the last ${n} bills were in credit`, note: 'No payment was needed.' };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PRACTICE } from './practice-bills.js';
 import { toRecord } from '../core/record.js';
 import { chargesView, checksView, dueState, meterFacts, paySteps, paymentsView, tryValue, usageView } from '../web/view.js';
-import { linesBox, placesOn, spotFor } from '../core/places.js';
+import { boxesFor, linesBox, placesOn, spotFor } from '../core/places.js';
 
 const bills = Object.fromEntries(Object.entries(PRACTICE).map(([id, raw]) => [id, toRecord(raw)])), ke = bills.KESC_0008;
 
@@ -37,7 +37,7 @@ test('each check lists the numbers it adds, and they reach the total it compares
 test('the payment table shows every past month with its year, amounts and state', () => {
   const { cells } = paymentsView(bills.LESCO_0006);
   assert.equal(cells.length, bills.LESCO_0006.payments.length);
-  assert.deepEqual(cells.at(-1), { year: '2026', name: 'July', state: 'none', billed: '38,441', paid: '0' });
+  assert.deepEqual(cells.at(-1), { month: '2026-07', year: '2026', name: 'July', state: 'none', billed: '38,441', paid: '0' });
   const [credit] = paymentsView(bills.LESCO_0005).cells.filter((c) => c.state === 'credit');
   assert.match(credit.billed, /^−/);
 });
@@ -69,4 +69,14 @@ test('a part that was not found on the photo falls back to the charges table', (
   assert.deepEqual(spotFor(places, 'tax'), places.area);
   assert.equal(spotFor(placesOn(bills.LESCO_0006, []), 'tax'), null);
   assert.equal(spotFor(undefined, 'tax'), null);
+});
+
+test('past months are placed on the photo from the few rows that could be read', () => {
+  const bill = bills.LESCO_0006, word = (text, l, t) => ({ text, box: [l, t, l + 0.06, t + 0.01] });
+  const places = placesOn(bill, [word('52,906', 0.26, 0.8), word('15,558', 0.26, 0.84), word('23,089', 0.26, 0.9)]), [box] = boxesFor(places, 'paid:2025-11');
+  assert.ok(box[1] < 0.865 && box[3] > 0.865, 'November was not read, but sits between October and January');
+  assert.deepEqual(boxesFor(places, 'usage:2025-11'), [box]);
+  assert.deepEqual(boxesFor(places, 'paid:2026-03'), []);
+  assert.deepEqual(spotFor(places, 'paid:2026-03'), places.history.area);
+  assert.deepEqual(boxesFor(placesOn(bill, []), 'paid:2025-11'), []);
 });

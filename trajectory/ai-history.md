@@ -2080,3 +2080,55 @@ That finds the tax on this bill, and LESCO August now has the charges table to j
 The Islamabad bill now gets its own photo strip too, subsidy included. Pushing.
 
 - _Bash_
+
+**Claude Code**
+
+With the bill open, clicking a segment now zooms in on where that amount is printed and highlights it. It's live at https://billdesk-pink.vercel.app/ (refresh to see it).
+
+- **Moving around:** once zoomed in, clicking another segment glides to its spot. The highlight stays when your mouse leaves the bar, so you can go over and read the bill.
+- **Rows work too:** clicking Taxes, Fuel adjustment and so on in the list below does the same.
+- **With the bill closed:** clicking a segment still just shows its tooltip.
+
+**Taxes on this Islamabad bill:** the app had misread the printed 498 as "458" when searching the photo, so there was nothing to jump to. It now accepts one wrong digit, but only in line with amounts it has already found. This only affects highlights, never the bill's figures. This bill now also gets the "As printed on the bill" photo strip, with the subsidy line, instead of the button.
+
+**When an amount can't be found:** on the LESCO August photo the charges are too faint to pick out one by one, so clicking zooms to the whole charges table with no highlight. If the table can't be found either, the bill stays as it is.
+
+I clicked every segment on all four sample bills, and each went to the right place. All 31 tests pass.
+
+## Me
+
+> do the same for the Usage and Payments tabs also iesco september sample i dont see the bill siurce
+
+**Claude Code**
+
+Likely cause for IESCO: your browser saved the sample earlier, with the old photo positions. Checking that and the two tabs.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/repo/source/samples/KESC_0008.jpg
+- _Read_: <work>/repo/source/samples/IESCO_0004.jpg
+- _Read_: <work>/repo/source/samples/LESCO_0005.jpg
+- _Bash_
+
+**Claude Code**
+
+Building the row finder first, and checking it against the photos before I wire up any clicks.
+
+- _Bash_
+- _Read_: <work>/a1/HIST.png
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/TABS.png
+- _Bash_
+
+**Claude Code**
+
+Corrections are kept now. That check opened the wrong bill, though: saved bills come back in a different order. I'm rerunning it on IESCO itself.
+
+- _Bash_
+
+**Claude Code**
+
+That works: an old saved IESCO gets its strip as soon as it's opened, corrections stay, and bills not opened yet will refresh when you open them. Pushing.
+
+- _Bash_

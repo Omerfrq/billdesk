@@ -1,5 +1,9 @@
 // Matches values from the bill record to words found on the photo, to show where a number is printed.
 import { parseAmount } from './format.js';
+import { historyOn } from './history.js';
+
+/** Goes up when more is found on a photo, so bills saved in a browser before that are looked at again. */
+export const PLACES = 2;
 
 const middle = ([, top, , bottom]) => (top + bottom) / 2;
 const words = (label) => (label.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !['and', 'the', 'upto', 'units'].includes(w));
@@ -54,14 +58,18 @@ export function placesOn(bill, page) {
     if (b - t < 0.2) for (const k of trio) fields[k] ??= [l, Math.max(0, t - 0.03), r, Math.min(1, b + 0.03)];
   }
   const due = many([[bill.arrears, 'arrears arrear previous dues']]);
+  // What to pay by each date: the amount, and its surcharge if that is printed close by.
+  const together = (boxes) => boxes.filter((b) => Math.abs(middle(b) - middle(boxes[0])) < 0.08 && Math.abs(b[0] - boxes[0][0]) < 0.3);
+  const payable = many([[bill.payable, 'payable within due date amount']]), steps = [payable, ...bill.late.map((s) => together(many([[s.payable, 'payable after due date'], [s.surcharge, 'surcharge late']])))];
   return {
+    version: PLACES, steps, history: historyOn(bill, page),
     area: tableArea(page, [...column, ...taxes, ...totalTax, ...totalCharges, ...currentBill, ...due]),
     // Single totals, for "Please confirm this reading".
     fields,
     elec: type('energy', 'subsidy'), fixed: type('fixed', 'meter_rent'), fuel: fuel.length ? fuel : type('fpa'), other: type('quarterly_adjustment', 'surcharge', 'other'),
     tax: taxes.length ? taxes : totalTax, due,
     units: [...meter, ...many([[bill.unitsPrinted, 'energy units consumed']])], charges: [...type('energy', 'subsidy', 'fixed', 'meter_rent', 'fpa', 'quarterly_adjustment', 'surcharge', 'other'), ...totalCharges], taxes: [...taxes, ...totalTax],
-    bill: [...totalCharges, ...totalTax, ...currentBill], payable: many([[bill.payable, 'payable within due date amount']]),
+    bill: [...totalCharges, ...totalTax, ...currentBill], payable,
     late: many(bill.late.flatMap((s) => [[s.payable, 'payable after due date'], [s.surcharge, 'surcharge late']]))
   };
 }
@@ -79,8 +87,22 @@ function tableArea(page, found) {
   return [left, Math.max(0, last.box[1] - 0.15), Math.min(1, left + 0.68), last.box[3] + 0.01];
 }
 
-/** Where to look on the photo for one part of the bill, or null. */
-export const spotFor = (places, key) => (places ? around(places[key === 'left' ? 'payable' : key] ?? []) ?? places.area ?? null : null);
+/** The boxes for one thing on the screen: a part such as `tax`, `step:1`, `usage:2026-05` or `paid:2026-05`. */
+export function boxesFor(places, key) {
+  const [part, which] = key.split(':'), one = (box) => (box ? [box] : []), { bars, rows } = places?.history ?? {};
+  if (!places) return [];
+  if (part === 'check') return places[which] ?? [];
+  if (part === 'step') return places.steps?.[which] ?? [];
+  if (part === 'usage') return one((bars ?? rows)?.[which]);
+  if (part === 'paid') return one(rows?.[which]);
+  return places[part === 'left' ? 'payable' : part] ?? [];
+}
+
+/** Where to look on the photo for it. Falls back to the table it is printed in, or null. */
+export function spotFor(places, key) {
+  const table = /^(usage|paid):/.test(key) ? places?.history?.area : key.startsWith('step:') ? around(places?.payable ?? []) : places?.area;
+  return around(boxesFor(places, key)) ?? table ?? null;
+}
 
 /** The part of the bill that lists the charges and taxes, or null unless both were found. */
 export function linesBox(places) {

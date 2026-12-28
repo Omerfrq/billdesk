@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from '/vendor/hooks.js';
 import { html, tip, Dot, Icon, Logo, TipCard, Twice, companyName, shortName } from './ui.js';
 import { AnswerPanel } from './reply.js';
 import { enlarge } from './enlarge.js';
-import { around, linesBox, spotFor } from '../core/places.js';
+import { around, boxesFor, linesBox, spotFor } from '../core/places.js';
 import { chargesView, checksView, dueState, meterFacts, openPoints, paySteps, paymentsView, status, title, toConfirm, tryValue, usageView } from './view.js';
 import { dateName, dateShort, monthName, num, pkr } from '../core/format.js';
 import { caseStatus, reviewNotes } from '../core/checks.js';
@@ -29,6 +29,19 @@ function Header({ bill }) {
   return html`<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px"><div><div style="font-size: 15px; font-weight: 500">To pay now</div><div class="big">${pkr(due.amount)}</div>${note('look', due.line, 'var(--warn)')}</div><div class="was"><div style="font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.02em">${pkr(bill.payable)}</div><div class="g">if paid by ${dateName(bill.dueDate)}</div></div></div>`;
 }
 
+/**
+ * With the original bill open, pointing at something marks it on the photo, and clicking goes there.
+ * With it closed, these add nothing. `point` is for the row, `name` the button in it for keyboards, `bar` a chart's bar.
+ */
+function finder({ item, setHover, open, onOpen }) {
+  const go = (key) => onOpen(spotFor(item.places, key), key), mark = (key) => ({ onMouseEnter: () => setHover(key), onMouseLeave: () => setHover('') });
+  return {
+    point: (key) => (open ? { class: 'go', onClick: () => go(key), ...mark(key) } : {}),
+    name: (key, text) => (open ? html`<button type="button" class="gn" onFocus=${() => setHover(key)} onBlur=${() => setHover('')}>${text}<span class="hid">. Show on the bill</span></button>` : text),
+    bar: (key, text) => (open ? { role: 'button', tabindex: 0, class: 'col go', 'aria-label': `${text}. Show on the bill`, onClick: () => go(key), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(key); } }, onFocus: () => setHover(key), onBlur: () => setHover(''), ...mark(key) } : { role: 'img', class: 'col', 'aria-label': text })
+  };
+}
+
 function Charges({ item, bill, hover, setHover, open, onOpen }) {
   const [more, setMore] = useState(false), v = chargesView(bill), source = linesBox(item.places), over = v.strip.find((p) => p.key === hover), hide = () => setHover('');
   // With the original bill open, clicking a part goes to where it is printed.
@@ -45,35 +58,35 @@ function Charges({ item, bill, hover, setHover, open, onOpen }) {
 }
 
 const Key = ({ color, children }) => html`<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" style=${`width: 10px; height: 10px; border-radius: 3px; background: ${color}`}></span>${children}</span>`;
-function Usage({ bill }) {
-  const v = usageView(bill);
+function Usage({ item, bill, setHover, open, onOpen }) {
+  const v = usageView(bill), find = finder({ item, setHover, open, onOpen });
   if (!v) return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now"><h2>No past usage on this bill</h2><p class="g sub">The history could not be read, so there is nothing to compare.</p></section>`;
   const grid = 'display: grid; grid-template-columns: repeat(13, minmax(0, 1fr))';
   return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now"><h2>${v.head}</h2><p class="g sub" style="margin-bottom: 14px">${v.sub}</p>
     ${v.net && html`<div class="g" style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px"><${Key} color="var(--blue)">Used more than sent back<//><${Key} color="var(--c-tax)">Sent back more than used<//></div>`}
     <div style=${`padding: 26px 0 ${v.net ? 24 : 0}px`}><div style=${`position: relative; ${grid}; height: ${v.height}px`}><div aria-hidden="true" style=${`position: absolute; left: 0; right: 0; top: ${v.net ? v.zero : v.average.top}px; border-top: ${v.net ? '1px solid var(--edge)' : '1.5px dashed var(--faint)'}`}></div>
-      ${v.bars.map((b) => html`<div key=${b.month} class="col" ...${tip(b.name, b.facts.map(([, ...f], i) => [i ? '' : b.color, ...f]))} role="img" aria-label=${b.tip} style="position: relative"><span data-at style=${`position: absolute; left: 50%; transform: translateX(-50%); top: ${b.top}px; width: 76%; max-width: 22px; height: ${b.size}px; background: ${b.color}; border-radius: ${b.below ? '0 0 4px 4px' : '4px 4px 0 0'}`}></span><span style=${`position: absolute; left: 50%; transform: translateX(-50%); top: ${b.below ? b.top + b.size + 2 : b.top - 21}px; font-size: 13px; font-weight: 500; background: var(--bg); padding: 0 2px`}>${b.label}</span></div>`)}</div></div>
+      ${v.bars.map((b) => html`<div key=${b.month} ...${tip(b.name, b.facts.map(([, ...f], i) => [i ? '' : b.color, ...f]))} ...${find.bar(b.month === bill.month && !item.places?.history?.bars ? 'units' : `usage:${b.month}`, b.tip)} style="position: relative"><span data-at style=${`position: absolute; left: 50%; transform: translateX(-50%); top: ${b.top}px; width: 76%; max-width: 22px; height: ${b.size}px; background: ${b.color}; border-radius: ${b.below ? '0 0 4px 4px' : '4px 4px 0 0'}`}></span><span style=${`position: absolute; left: 50%; transform: translateX(-50%); top: ${b.below ? b.top + b.size + 2 : b.top - 21}px; font-size: 13px; font-weight: 500; background: var(--bg); padding: 0 2px`}>${b.label}</span></div>`)}</div></div>
     <div class="g" aria-hidden="true" style=${`${grid}; border-top: 1px solid ${v.net ? 'var(--line)' : 'var(--edge)'}; padding-top: 6px; font-size: 12px; text-align: center`}>${v.bars.map((b) => html`<span>${b.letter}<span class="mx">${b.rest}</span></span>`)}</div>
     ${!v.net && html`<div class="g" style="font-size: 13px; margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; border-top: 1.5px dashed var(--faint)"></span>${v.average.text}</span>${v.unusual && html`<${Key} color="var(--odd)">Unusually high<//>`}</div>`}</section>`;
 }
 
 const PAID = { paid: ['good', 'Paid'], none: ['bad', 'No payment'], part: ['look', 'Paid in part'], credit: ['none', 'In credit'] }, LATEST = 6;
 /** Past bills by year, newest first. A long history starts with the latest months. */
-function PaymentTable({ cells }) {
+function PaymentTable({ cells, find }) {
   const [all, setAll] = useState(false), long = cells.length > LATEST + 2, shown = [...cells].reverse().slice(0, long && !all ? LATEST : cells.length), years = [...new Set(shown.map((c) => c.year))];
   return html`<table class="pt">${years.map((year, i) => html`<tbody key=${year}><tr><th scope="rowgroup">${year}</th>${i ? html`<td colspan="3"></td>` : html`<th scope="col">Billed</th><th scope="col">Paid</th><th scope="col"><span class="hid">Status</span></th>`}</tr>
-      ${shown.filter((c) => c.year === year).map((c) => html`<tr key=${c.name}><th scope="row">${c.name}</th><td class="g">${c.billed}</td><td>${c.paid}</td><td><span><${Dot} kind=${PAID[c.state][0]} size="16" />${PAID[c.state][1]}</span></td></tr>`)}</tbody>`)}</table>
+      ${shown.filter((c) => c.year === year).map((c) => html`<tr key=${c.month} ...${find.point(`paid:${c.month}`)}><th scope="row">${find.name(`paid:${c.month}`, c.name)}</th><td class="g">${c.billed}</td><td>${c.paid}</td><td><span><${Dot} kind=${PAID[c.state][0]} size="16" />${PAID[c.state][1]}</span></td></tr>`)}</tbody>`)}</table>
     ${long && html`<button type="button" class="b" onClick=${() => setAll(!all)} aria-expanded=${all} style="margin-top: 16px">${all ? `Show the latest ${LATEST}` : `Show all ${cells.length} months`}</button>`}`;
 }
-function Payments({ bill }) {
-  const due = dueState(bill), credit = due.kind === 'credit', v = paymentsView(bill), steps = credit || due.kind === 'unknown' ? [] : paySteps(bill), most = Math.max(0, ...bill.late.map((s) => s.surcharge ?? 0));
+function Payments({ item, bill, setHover, open, onOpen }) {
+  const find = finder({ item, setHover, open, onOpen }), due = dueState(bill), credit = due.kind === 'credit', v = paymentsView(bill), steps = credit || due.kind === 'unknown' ? [] : paySteps(bill), most = Math.max(0, ...bill.late.map((s) => s.surcharge ?? 0));
   return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now"><h2 style="margin-bottom: 10px">${credit ? 'No late surcharge on this bill' : due.kind === 'unknown' ? 'The amount could not be read' : most ? `Paying late adds up to ${pkr(most)}` : 'No late surcharge is printed'}</h2>
     ${credit && html`<p class="g sub">Nothing is due, so nothing can be paid late.</p>`}
-    ${steps.map((s, i) => html`<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; border-bottom: 1px solid var(--on)"><div><div style="font-size: 15px; font-weight: 500">${s.when}${due.step === i && html`<span class="g tag">Applies today</span>`}</div><div class="g">${s.extra}</div></div><div style="font-size: 20px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap">${s.amount}</div></div>`)}
+    ${steps.map((s, i) => html`<div ...${find.point(`step:${i}`)} style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; border-bottom: 1px solid var(--on)"><div><div style="font-size: 15px; font-weight: 500">${find.name(`step:${i}`, s.when)}${due.step === i && html`<span class="g tag">Applies today</span>`}</div><div class="g">${s.extra}</div></div><div style="font-size: 20px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap">${s.amount}</div></div>`)}
     ${due.kind === 'paid' && html`<p class="g" style="margin-top: 14px">The bill has a PAID stamp for ${pkr(bill.paidStamp.amount)}, so nothing more is due.</p>`}
     ${due.kind === 'overdue' && html`<p class="g" style="margin-top: 14px">Billdesk can't see payments, so first check that the bill hasn't been paid.</p>`}
     <h2 style="margin-top: 40px">${v.head}</h2><p class="g sub">${v.note}</p>
-    ${v.cells.length > 0 && html`<${PaymentTable} cells=${v.cells} />`}</section>`;
+    ${v.cells.length > 0 && html`<${PaymentTable} cells=${v.cells} find=${find} />`}</section>`;
 }
 
 /** A strip cut from the photo, so a reading can be compared at a glance. Clicking it opens the bill at that spot. */
@@ -131,7 +144,7 @@ function Meter({ bill }) {
 /** Boxes to draw on the photo for whatever is being looked at. */
 function spotsFor({ places }, tab, hover) {
   if (!places) return [];
-  if (hover) return places[hover === 'left' ? 'payable' : hover.replace('check:', '')] ?? [];
+  if (hover) return boxesFor(places, hover);
   return { charges: ['elec', 'fixed', 'fuel', 'other', 'tax', 'due'], usage: ['units'], meter: ['units'], payments: ['payable', 'late'], checks: ['bill'] }[tab].flatMap((k) => places[k] ?? []);
 }
 

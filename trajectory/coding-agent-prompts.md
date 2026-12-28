@@ -227,3 +227,7 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 55.
 
 > in this view when i click on the line segment it should jump to the right place in the bill and zoom
+
+56.
+
+> do the same for the Usage and Payments tabs also iesco september sample i dont see the bill siurce

@@ -106,6 +106,9 @@ body{margin:0;background:var(--bg)}a{color:var(--blue)}a:hover{color:var(--blue2
 .ad{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-variant-numeric:tabular-nums}.ad span:last-child{white-space:nowrap}.tt1{margin-top:5px;padding-top:9px;border-top:1px solid var(--edge);font-weight:500}
 @container (max-width:520px){.es{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}.es .eq:first-child{grid-column:2}.es i{text-align:center}.v .es .eq{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px}.es b{font-size:17px}.es .eq>span{margin:0}.v .un{width:calc(100% - 26px);margin-left:26px}}
 
+/* Things to find on the open bill */
+.v .go{cursor:zoom-in}tr.go:hover,div.go:not(.col):hover{background:var(--hover)}.v .gn{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:inherit;text-align:left}.v .gn:focus-visible,.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+
 /* Payment history */
 .pt{width:100%;margin-top:18px;border-collapse:collapse;font-variant-numeric:tabular-nums}.pt th,.pt td{height:44px;padding:0;border-bottom:1px solid var(--line);font-weight:400;text-align:right;white-space:nowrap}
 .pt th:first-child{width:auto;text-align:left}.pt td:nth-child(2),.pt td:nth-child(3){width:104px}.pt td:nth-child(3){font-weight:500}.pt td:nth-child(4){width:136px;padding-left:24px}.pt td>span{display:flex;align-items:center;gap:7px}

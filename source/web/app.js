@@ -6,7 +6,7 @@ import { ConnectButton, ConnectPanel } from './connect.js';
 import { BillScreen } from './bill.js';
 import { Reading, Results, Welcome } from './start.js';
 import { forgetBill, saveBill, savedBills } from './saved.js';
-import { placesOn } from '../core/places.js';
+import { PLACES, placesOn } from '../core/places.js';
 import { billId, billsNeeded, isBillPhoto, makeResults, templatesFor } from '../core/results.js';
 import { parseCsv } from '../core/csv.js';
 
@@ -21,7 +21,7 @@ function App() {
 
   useEffect(() => {
     getStatus().then(setAi, () => {}); // Without an answer there is no .env key to use, and people can still add their own.
-    savedBills().then((saved) => setItems((now) => [...saved.map((i) => ({ ...i, src: i.photo ? URL.createObjectURL(i.photo) : i.url })), ...now]));
+    savedBills().then((saved) => setItems((now) => [...saved.map((i) => ({ ...i, src: i.photo ? URL.createObjectURL(i.photo) : i.url })), ...now.filter((i) => !saved.some((s) => s.id === i.id))]));
   }, []);
   // Each screen is a step in the browser's history, so Back goes to the screen before and doesn't leave the app.
   const setScreen = (name) => { setNotice(''); showScreen(name); if (history.state?.screen !== name) history.pushState({ screen: name }, ''); };
@@ -66,10 +66,19 @@ function App() {
   const toJob = (file) => ({ id: newId(), name: file.name, file, src: URL.createObjectURL(file), ...(isPhoto(file) ? { state: 'waiting' } : { state: 'failed', src: '', code: 'bad_file', message: 'This isn’t a photo. Add a JPG or PNG.' }) });
   const addFiles = (files) => { if (files.length) { setJobs([...files].map(toJob)); setSet(null); setScreen('reading'); } };
   const replace = (id, file) => setJobs((now) => now.map((j) => (j.id === id ? { ...toJob(file), id, ...(set && { name: j.name }) } : j)));
+  // A bill saved before Billdesk could find as much on a photo is looked at again when it is opened. Nothing is read by the AI.
+  const looked = useRef(new Set()), shown = screen === 'bills' ? items.find((i) => i.id === current) ?? items[0] : null;
+  useEffect(() => {
+    if (!shown || shown.places?.version === PLACES || looked.current.has(shown.id) || (shown.photo && shown.added > Date.now() - 60000)) return;
+    looked.current.add(shown.id);
+    const places = shown.photo ? findWords(shown.photo).then((words) => placesOn(shown.bill, words)) : getSamples().then((list) => list.find((s) => `sample-${s.id}` === shown.id)?.places);
+    places.then((found) => found && update(shown.id, { places: found }), () => {});
+  }, [shown?.id]);
   const samples = async () => {
     try {
       const list = (await getSamples()).map((s) => ({ ...s, id: `sample-${s.id}`, added: 0, url: `/samples/${s.name}`, src: `/samples/${s.name}`, read: s.bill }));
-      setItems((now) => [...list.filter((s) => !now.some((i) => i.id === s.id)), ...now]); list.forEach(saveBill);
+      const have = new Set((await savedBills()).map((i) => i.id)); // these may hold someone's corrections
+      setItems((now) => [...list.filter((s) => !now.some((i) => i.id === s.id)), ...now]); list.filter((s) => !have.has(s.id)).forEach(saveBill);
       setCurrent(list[0].id); setScreen('bills');
     } catch (e) { setNotice(e.message); }
   };
