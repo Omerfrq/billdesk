@@ -52,6 +52,10 @@ For example, with the challenge's test folder next to `source/`:
 npm run results -- ../test/bills --templates ../test/csv
 ```
 
+With a Claude plan and no key, set `MODEL_PROVIDER=claude-code` instead. The command then runs Claude Code, which must be installed and signed in on this computer. The app itself always needs a key.
+
+The files in `../output` were made this way, with Claude Opus 5.6.
+
 Both files go to `../output`. Use `--out <folder>` to put them somewhere else. Rows, columns and their order come from the templates. A bill that fails gets one more try. If it still can't be read, nothing is written, so a half-finished file can't be mistaken for a complete one.
 
 The app makes the same two files: on the start screen, choose **Make results files** and pick the folder.
@@ -73,6 +77,7 @@ They need no key and no network.
 **In the app**
 
 - **Reading a bill.** One request to the model you picked (Claude, Gemini or OpenAI) with the photo. It copies what is printed into a fixed set of fields. The default models are Claude Opus 5.6, Gemini 4 Hydrogen and GPT-6.2 Sol.
+- **Through Claude Code.** The results command can also send the same prompts and photo to a Claude model through Claude Code, with its tools turned off.
 - **A second look.** Only if the sums don't add up, a needed value is missing or the model says a digit is unclear. It gets the photo again with three enlarged parts, and is told what looked odd.
 - **Questions that aren't on the standard list.** The model picks the figures and writes the wording. Code does the sums and refuses an answer with a number that isn't on the bill.
 - **If a Claude model declines a request**, Anthropic may answer with another Claude model. This is on for the Claude models that support it.

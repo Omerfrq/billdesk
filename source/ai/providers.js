@@ -140,14 +140,27 @@ export function createModel({ provider, key, model }) {
   const id = provider || providerForKey(key),
     about = PROVIDERS.find((p) => p.id === id);
   if (!about) throw new AppError('bad_key', 'This doesn’t look like a Claude, Gemini or OpenAI key.');
-  const name = model || about.models[0].id;
+  const name = modelName(model, about.models);
+  return asModel(
+    { provider: id, label: about.label, model: name, models: about.models },
+    SERVICES[id].connect(key.trim(), name)
+  );
+}
+
+/** The model asked for, or the recommended one. */
+export function modelName(wanted, models) {
+  const name = wanted || models[0].id;
   if (!/^[\w.:/-]{1,100}$/.test(name)) throw new AppError('bad_model', 'Pick a model from the list.');
-  const send = SERVICES[id].connect(key.trim(), name);
+  return name;
+}
+
+/** Wraps a `send` function that returns JSON text, adding one more try and clear errors. */
+export function asModel({ provider, label, model, models }, send) {
   return {
-    provider: id,
-    label: about.label,
-    model: name,
-    name: about.models.find((m) => m.id === name)?.name ?? name,
+    provider,
+    label,
+    model,
+    name: models.find((m) => m.id === model)?.name ?? model,
     /** Send text and images, get back an object that follows `schema`. */
     async ask({ system, text, images = [], schema, effort = 'high' }) {
       for (let attempt = 1; ; attempt++) {
@@ -158,7 +171,7 @@ export function createModel({ provider, key, model }) {
           if (broken && attempt === 1) continue;
           throw broken
             ? new AppError('incomplete', 'The AI didn’t finish its answer. Try again.')
-            : explain(error, about.label);
+            : explain(error, label);
         }
       }
     }

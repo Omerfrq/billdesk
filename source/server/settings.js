@@ -2,6 +2,7 @@
 // so people sharing one Billdesk never use each other's key. The server doesn't keep or log it.
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createClaudeCode } from '../ai/claude-code.js';
 import { createModel, testModel } from '../ai/providers.js';
 import { PROVIDERS, providerForKey } from '../core/models.js';
 import { NO_KEY, AppError } from '../ai/errors.js';
@@ -12,10 +13,12 @@ const env = (name) => (process.env[name] ?? '').trim();
 
 let own = null; // The model set up in .env, if any.
 
-export function modelFromEnv() {
+/** `plan` allows Claude Code, which uses the owner's Claude plan. Only the results command passes it. */
+export function modelFromEnv({ plan = false } = {}) {
+  const provider = env('MODEL_PROVIDER').toLowerCase();
+  if (provider === 'claude-code') return plan ? createClaudeCode(env('MODEL_NAME')) : null;
   const key = env('API_KEY');
   if (!key || key === 'your-api-key-here') return null;
-  const provider = env('MODEL_PROVIDER').toLowerCase();
   if (provider && !PROVIDERS.some((p) => p.id === provider))
     throw new AppError('bad_key', `MODEL_PROVIDER in .env should be one of ${PROVIDERS.map((p) => p.id).join(', ')}.`);
   return createModel({ provider, key, model: env('MODEL_NAME') });

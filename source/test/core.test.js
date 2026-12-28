@@ -122,3 +122,16 @@ test('the results files keep the template and quote JSON on one line', async () 
     assert.ok(row[3]);
   });
 });
+
+test('a late payment date can be a range, and can leave out the year', () => {
+  const until = (text, due) => {
+    const raw = structuredClone(PRACTICE.KESC_0008);
+    raw.due_date = due;
+    raw.late_payments[0].until = text;
+    return toRecord(raw).late[0].until;
+  };
+  for (const text of ['21-Apr - 23-Apr', 'Till 21-Apr - 23-Apr', '23-Apr', '21-Apr-26 - 23-Apr-26', '23-APR-26'])
+    assert.equal(until(text, '20-APR-26'), '2026-04-23', text);
+  assert.equal(until('2-Jan', '30-DEC-26'), '2027-01-02');
+  for (const text of ['', '01--CT', 'soon']) assert.equal(until(text, '20-APR-26'), null, text);
+});

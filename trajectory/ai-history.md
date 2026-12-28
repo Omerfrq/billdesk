@@ -2204,3 +2204,149 @@ Now format, split the bill file, add preloading, caching and a test for each.
 Everything passes except the dark check, whose script still looks for the old payments ticks that the table replaced. I'll fix the script, clear any leftover CSS, then commit and push.
 
 - _Bash_
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+One live file didn't match; that could be the deploy still spreading or Vercel's bot check. Rechecking it once.
+
+- _Bash_
+
+**Claude Code**
+
+**Billdesk isn't ready to submit yet: the two results files, `level1.csv` and `level2.csv`, are missing.** They're required, and they need a real AI key, which I can't add from here. Everything else on the guide's checklist is done and live.
+
+## Make the results files
+On your computer, in the `billdesk` repo:
+1. Copy the challenge's `test` folder in next to `source/`.
+2. Run `cd source && npm ci && cp .env.example .env`, then put your key in `.env`.
+3. Run `npm run results -- ../test/bills --templates ../test/csv`.
+4. Commit only the new `output/` folder and push it to `main`. Don't hand-edit the files, and leave out the `test` folder.
+
+I've only tested with a stand-in AI, so this will be the first real reading of the bills. Once it's pushed, tell me and I'll check the readings against the bills before you submit.
+
+## What I fixed
+- **Charges tab:** every charge, tax and total can now be opened as a table, because the guide asks for tables. It's behind one button under the photo strip.
+- **Results command:** one failed bill used to stop the run and waste the bills already read. It now tries failed bills once more.
+- **Speed:** the page was usable about 20% sooner in a slow-phone test, and the logos are less than half the size.
+- **Code and README:** the code is formatted and the large bill file is split into four. Both READMEs now link the live app.
+
+## What I checked
+- **Answers:** the figures I recalculated for 10 of the 12 questions were right on all 10 test bills, using my own hand-read values. I read through the other two, solar and next bill.
+- **Results files:** the test run gave 10 and 120 rows in the right order, with no empty cells.
+- **App:** a fresh download installs, starts and passes all 33 tests. The browser checks pass on desktop and phone, in light and dark.
+- **Safety:** I found no keys in the repo or its history, and no known security holes in the packages it uses.
+
+## Before you submit
+- **Deadline:** confirm it on the portal. The guide's schedule says Wednesday 30 December, 11:59 PM PKT, but other lines still say Sunday.
+- **AI history:** skim `trajectory/ai-history.md`, since it's public and includes your messages.
+- **Urdu replies:** ask a fluent reader to check them.
+- **Demo video:** it's optional, up to 3 minutes, but the guide says it helps the judges.
+
+## Me
+
+> do we need to include the api key?
+
+**Claude Code**
+
+No, and you must not: the repo is public, and the guide bans real keys.
+
+- **To make the results files:** you need a key on your own computer, in `source/.env`. Git ignores that file, so it won't be pushed.
+- **In the submission:** `.env.example` is already there with the placeholder `API_KEY=your-api-key-here`, which is what the guide asks for.
+- **For judges:** the sample bills open without a key. To read new bills, or re-run your results, they use their own key through **Connect AI** or their own `.env`.
+- **On Vercel:** don't add one there either. The live app ignores it, and each visitor uses their own.
+
+If you submit a ZIP instead of the GitHub link, delete `source/.env` and `node_modules` first, because a ZIP doesn't skip them the way Git does.
+
+## Me
+
+> can you use my claude plan for that?
+
+**Claude Code**
+
+Not directly. A Claude plan covers the Claude apps and Claude Code, while Billdesk calls the Claude API, which needs its own key and is billed separately. I also shouldn't read the bills here and write the files myself: the guide says your code must produce them, and the judges may re-run it.
+
+You have two options:
+
+1. **Claude API key (my pick):** create one at https://platform.claude.com/settings/keys and add a little credit. I'd expect 10 bills to cost roughly $1–3, though I haven't measured a real run. The 120 answers use no AI, so you only pay for reading the bills.
+2. **Gemini key, possibly free:** get one at https://aistudio.google.com/apikey. The guide says Gemini's free option is fine. In `source/.env`, set:
+   ```
+   MODEL_PROVIDER=gemini
+   MODEL_NAME=
+   API_KEY=your key
+   ```
+   The empty model name uses Billdesk's default, Gemini 4 Hydrogen. I haven't tested it with a real key, and I don't know if the free tier includes it. If it's refused, put a model your account offers in `MODEL_NAME`.
+
+Either way, the key goes only in `source/.env`, not in this chat. Then run the same `npm run results` command, push `output/`, and I'll check the readings against the bills.
+
+## Me
+
+> i mean you complete the output folder using claude plan?
+
+**Claude Code**
+
+No, I can't fill it in myself. The guide says your code must produce both files, results edited by hand aren't accepted, and the judges may re-run it. If I read the bills in this chat and wrote the CSVs, that would break the rule and could cost you the entry.
+
+There is one way your plan might work: I add a "Claude Code" option to Billdesk, so `npm run results` reads the bills through Claude Code signed in on **your computer**. Your code would still produce the files. The catches:
+
+- It's untested, and I'd need to check that Anthropic's terms allow your plan to be used this way.
+- It's one more thing to build and explain in the README, with the deadline two days away.
+- It would count towards your plan's usage limits.
+
+I'd still use an API key: it's already built, should cost only a few dollars, and is the same route the judges would use to re-run it. From getting the key to pushing the files is only a few steps.
+
+If you don't want to pay for a key, try the Gemini one first. Should I add the Claude Code option only if that doesn't work?
+
+## Me
+
+> i mean use the app to generate that using the claude plan usage?
+
+**Claude Code**
+
+Got it: the app does the reading, and Claude Code on your plan is the AI behind it. That keeps it generated by your code. I'll check whether that works from here and whether the terms allow it before I build anything.
+
+- _Bash_
+- _Agent_: Plan use with claude -p
+- _Bash_
+
+**Claude Code**
+
+It works: the test read the due date and amount correctly, with no key and no tools. Now I'll add it to the results command.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+A real run at last: all 10 bills were read through your code. Now I'll compare every field and answer with my hand-read values, looking only and changing nothing.
+
+- _Bash_
+
+**Claude Code**
+
+All 180 Level 1 fields match. 116 of 120 answers do too, and one of the four differs only in capital letters. The other three hinge on one printed date, so I'll look at the bills.
+
+- _Bash_
+- _Bash_
+- _Read_: <work>/a1/DATES.png
+- _Bash_
+
+**Claude Code**
+
+Confirmed: a date printed as a range or without a year was dropped. Fixing it for all bills, then re-running.
+
+- _Bash_
+
+**Claude Code**
+
+The K-Electric answer is now right, and the rest hold: 180/180 fields, and no wrong answers against my readings. Final checks, then I'll publish the files exactly as generated.
+
+- _Bash_
+- _Bash_
+
+**Claude Code**
+
+The AI history export picked up a helper agent's report and listed it as something you typed. That's wrong, so I'm removing it before pushing.
+
+- _Bash_

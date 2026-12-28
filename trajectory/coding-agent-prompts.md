@@ -235,3 +235,19 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 57.
 
 > Do all the optimizing we need to do and do a final audit so i can submit this
+
+58.
+
+> do we need to include the api key?
+
+59.
+
+> can you use my claude plan for that?
+
+60.
+
+> i mean you complete the output folder using claude plan?
+
+61.
+
+> i mean use the app to generate that using the claude plan usage?

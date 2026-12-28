@@ -6,7 +6,9 @@ import { PRACTICE } from './practice-bills.js';
 import { toRecord } from '../core/record.js';
 import { doubts, readBill } from '../ai/read-bill.js';
 import { answerQuestion } from '../ai/ask.js';
+import { answerIn } from '../ai/claude-code.js';
 import { createModel } from '../ai/providers.js';
+import { modelFromEnv } from '../server/settings.js';
 import { PROVIDERS, providerForKey } from '../core/models.js';
 
 const photo = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#fff' } })
@@ -98,4 +100,17 @@ test('a key picks its own service, and each service lists its models', () => {
     assert.equal(createModel({ provider: p.id, key: 'x' }).model, p.models[0].id);
   }
   assert.throws(() => createModel({ key: '' }), { code: 'no_key' });
+});
+
+test('Claude Code answers are used only when complete, and only by the results command', () => {
+  assert.equal(answerIn({ is_error: false, structured_output: { ok: 'yes' } }), '{"ok":"yes"}');
+  assert.throws(() => answerIn({ is_error: false, result: 'I read it' }), { code: 'incomplete' });
+  assert.throws(() => answerIn({ is_error: true, result: 'Please run /login' }), { code: 'bad_key' });
+  assert.throws(() => answerIn({ is_error: true, result: 'You hit your usage limit' }), { code: 'busy' });
+  const before = process.env.MODEL_PROVIDER;
+  process.env.MODEL_PROVIDER = 'claude-code';
+  assert.equal(modelFromEnv(), null);
+  assert.equal(modelFromEnv({ plan: true }).provider, 'claude-code');
+  if (before === undefined) delete process.env.MODEL_PROVIDER;
+  else process.env.MODEL_PROVIDER = before;
 });

@@ -41,6 +41,19 @@ function netUnits(readings) {
   );
 }
 
+/** The last day of a late payment step. Bills also print it as "21-Apr - 23-Apr", without a year. */
+function lateDate(text, dueDate) {
+  const whole = parseDate(text);
+  if (whole) return whole;
+  const last = text.match(/\d{1,2}[\s-]*[a-z]{3,9}(?:[\s-]*(?:\d{4}|\d{2}))?(?=\s*$)/i)?.[0];
+  if (!last) return null;
+  if (parseDate(last)) return parseDate(last);
+  if (!dueDate) return null;
+  // The first such day after the due date, so a January step on a December bill gets the next year.
+  const year = Number(dueDate.slice(0, 4));
+  return [year, year + 1].map((y) => parseDate(`${last}-${y}`)).find((date) => date && date > dueDate) ?? null;
+}
+
 export function toRecord(raw) {
   const month = parseMonth(raw.bill_month);
   const readings = raw.readings
@@ -56,7 +69,7 @@ export function toRecord(raw) {
   const unitsPrinted = parseAmount(raw.units_consumed);
   const late = raw.late_payments
     .map((step) => ({
-      until: parseDate(step.until),
+      until: lateDate(step.until, parseDate(raw.due_date)),
       surcharge: parseAmount(step.surcharge),
       payable: parseAmount(step.payable)
     }))

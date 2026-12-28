@@ -31,7 +31,7 @@ async function main() {
   if (!positionals[0]) throw new Error('Say which folder has the bills, for example: npm run results -- ../test/bills');
   const folder = resolve(positionals[0]);
   if (!existsSync(folder)) throw new Error(`There is no folder at ${folder}.`);
-  const model = modelFromEnv();
+  const model = modelFromEnv({ plan: true });
   if (!model) throw NO_KEY();
   const photos = Object.fromEntries(
     (await readdir(folder)).filter(isBillPhoto).map((name) => [billId(name), join(folder, name)])
