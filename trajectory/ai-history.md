@@ -1881,3 +1881,65 @@ Far easier to read, in both the printed and photographed bills. I'll trim the ha
 - _Bash_
 - _Read_: <work>/a1/F.png
 - _Bash_
+
+**Claude Code**
+
+The source image is now much easier to read, and it's live at https://billdesk-pink.vercel.app/ (refresh to see it).
+
+- **Bigger:** it now spans the full width above the sum, about twice its old size on a desktop.
+- **Sharper:** the crop is enlarged and sharpened, so small print stays crisp.
+- **Tighter crop:** I trimmed most of the half-cut rows at the edges, though a sliver of the next row can still show.
+- **Confirm a reading:** its photo gets the same treatment, which helps most there because those numbers are the hard-to-read ones.
+
+I used plain sharpening instead of an AI upscaler on purpose. AI upscalers can invent digits, and this image is there to prove the numbers. That also means a very blurry photo will look bigger but not clearer.
+
+Clicking it still opens the full bill at that spot.
+
+## Me
+
+> (screenshot)
+
+## Me
+
+> this ui seems inititve can we have years shown year too and lets do 2-3 variants so i can decide
+
+**Claude Code**
+
+I read that as "unintuitive", and I agree: ticks alone don't say what was paid or in which year. I'm mocking up three versions on a scratch copy, using the 3-month bill and a 12-month one with missed payments.
+
+- _Bash_
+- _Read_: <work>/payments-A.png
+- _Read_: <work>/payments-B.png
+- _Read_: <work>/payments-C.png
+- _SendUserFile_
+
+**Claude Code**
+
+I took that as "unintuitive": the ticks don't say what was paid, or in which year. Here are three versions, all with years. Each picture shows your 3-month K-Electric bill on the left and a 12-month LESCO bill with missed payments on the right.
+
+- **A, table:** billed, paid and status for each month, newest first, grouped by year. Nothing is hidden behind a hover, but 12 months makes it long.
+- **B, calendar:** a grid for each year, with the paid amount or "Unpaid" in each month. Missed months stand out, but a 3-month bill leaves most of the grid empty.
+- **C, bars:** bar height is the amount billed; green is paid and dashed orange is no payment shown. It's compact, but large amounts are rounded (53k) and you hover for exact figures.
+
+I'd go with **A**. When a customer asks "did my May payment go through?", staff can read the billed and paid amounts straight off the row. It also looks right with 3 months or 12. To fix the length, I'd show the latest 6 months with a "Show all 12" button.
+
+C looks the most striking, but it's close to the Usage chart you already have.
+
+Nothing is pushed yet. Which one do you want: A, B or C?
+
+## Me
+
+> go with the table layout and push it
+
+**Claude Code**
+
+Building it for real: a proper table, the latest 6 months first with "Show all", credit months for solar bills, and a phone layout.
+
+- _Bash_
+- _Read_: <work>/a1/PT.png
+
+**Claude Code**
+
+Clean in light, dark, narrow and phone. Pushing.
+
+- _Bash_

@@ -53,7 +53,14 @@ function Usage({ bill }) {
     ${!v.net && html`<div class="g" style="font-size: 13px; margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; border-top: 1.5px dashed var(--faint)"></span>${v.average.text}</span>${v.unusual && html`<${Key} color="var(--odd)">Unusually high<//>`}</div>`}</section>`;
 }
 
-const Mark = { paid: html`<${Icon} name="tick" size="20" color="var(--good)" width="1.6" />`, none: html`<${Dot} kind="bad" size="20" />`, part: html`<${Dot} kind="look" size="20" />`, credit: html`<${Dot} kind="none" size="20" />` };
+const PAID = { paid: ['good', 'Paid'], none: ['bad', 'No payment'], part: ['look', 'Paid in part'], credit: ['none', 'In credit'] }, LATEST = 6;
+/** Past bills by year, newest first. A long history starts with the latest months. */
+function PaymentTable({ cells }) {
+  const [all, setAll] = useState(false), long = cells.length > LATEST + 2, shown = [...cells].reverse().slice(0, long && !all ? LATEST : cells.length), years = [...new Set(shown.map((c) => c.year))];
+  return html`<table class="pt">${years.map((year, i) => html`<tbody key=${year}><tr><th scope="rowgroup">${year}</th>${i ? html`<td colspan="3"></td>` : html`<th scope="col">Billed</th><th scope="col">Paid</th><th scope="col"><span class="hid">Status</span></th>`}</tr>
+      ${shown.filter((c) => c.year === year).map((c) => html`<tr key=${c.name}><th scope="row">${c.name}</th><td class="g">${c.billed}</td><td>${c.paid}</td><td><span><${Dot} kind=${PAID[c.state][0]} size="16" />${PAID[c.state][1]}</span></td></tr>`)}</tbody>`)}</table>
+    ${long && html`<button type="button" class="b" onClick=${() => setAll(!all)} aria-expanded=${all} style="margin-top: 16px">${all ? `Show the latest ${LATEST}` : `Show all ${cells.length} months`}</button>`}`;
+}
 function Payments({ bill }) {
   const due = dueState(bill), credit = due.kind === 'credit', v = paymentsView(bill), steps = credit || due.kind === 'unknown' ? [] : paySteps(bill), most = Math.max(0, ...bill.late.map((s) => s.surcharge ?? 0));
   return html`<section role="tabpanel" id="tp" aria-labelledby="tab-now"><h2 style="margin-bottom: 10px">${credit ? 'No late surcharge on this bill' : due.kind === 'unknown' ? 'The amount could not be read' : most ? `Paying late adds up to ${pkr(most)}` : 'No late surcharge is printed'}</h2>
@@ -62,7 +69,7 @@ function Payments({ bill }) {
     ${due.kind === 'paid' && html`<p class="g" style="margin-top: 14px">The bill has a PAID stamp for ${pkr(bill.paidStamp.amount)}, so nothing more is due.</p>`}
     ${due.kind === 'overdue' && html`<p class="g" style="margin-top: 14px">Billdesk can't see payments, so first check that the bill hasn't been paid.</p>`}
     <h2 style="margin-top: 40px">${v.head}</h2><p class="g sub">${v.note}</p>
-    ${v.cells.length > 0 && html`<ul class="pm" style=${`grid-template-columns: repeat(${v.cells.length}, minmax(0, ${v.cells.length > 6 ? '1fr' : '64px'}))${v.cells.length > 6 ? '' : '; width: fit-content'}`}>${v.cells.map((c) => html`<li ...${tip(c.name, c.facts)} aria-label=${c.tip}>${Mark[c.state]}<span class="g" style="font-size: 12px">${c.month}</span></li>`)}</ul>`}</section>`;
+    ${v.cells.length > 0 && html`<${PaymentTable} cells=${v.cells} />`}</section>`;
 }
 
 /** A strip cut from the photo, so a reading can be compared at a glance. Clicking it opens the bill at that spot. */

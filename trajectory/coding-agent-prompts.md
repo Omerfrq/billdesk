@@ -207,3 +207,11 @@ Every message typed to Claude Code, in order. The replies are in `ai-history.md`
 50.
 
 > lets upscale the cropped image too for the source so its easier to read when we cropp it
+
+51.
+
+> this ui seems inititve can we have years shown year too and lets do 2-3 variants so i can decide
+
+52.
+
+> go with the table layout and push it

@@ -32,3 +32,11 @@ test('each check lists the numbers it adds, and they reach the total it compares
     else assert.ok(c.working, `${id} ${c.key}`);
   }
 });
+
+test('the payment table shows every past month with its year, amounts and state', () => {
+  const { cells } = paymentsView(bills.LESCO_0006);
+  assert.equal(cells.length, bills.LESCO_0006.payments.length);
+  assert.deepEqual(cells.at(-1), { year: '2026', name: 'July', state: 'none', billed: '38,441', paid: '0' });
+  const [credit] = paymentsView(bills.LESCO_0005).cells.filter((c) => c.state === 'credit');
+  assert.match(credit.billed, /^−/);
+});
